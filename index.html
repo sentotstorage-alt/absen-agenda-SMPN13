@@ -466,7 +466,7 @@
     <section id="tab-input" class="tab-panel active">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📝 Pertemuan Tatap Muka</div>
+          <div class="card-title">📝 Pertemuan Tatap Muka — <span id="label-semester-input">Semester Ganjil</span></div>
           <span class="badge-autosave">● Tersimpan Otomatis ke Agenda &amp; Absen</span>
         </div>
 
@@ -589,7 +589,7 @@
 
       <div class="card no-print">
         <div class="card-header">
-          <div class="card-title">🗂️ Daftar Sesi Agenda</div>
+          <div class="card-title">🗂️ Daftar Sesi Agenda — <span id="label-semester-agenda">Semester Ganjil</span></div>
         </div>
         <div class="table-wrap" style="max-height:220px; overflow-y:auto;">
           <table class="ui-table">
@@ -700,8 +700,8 @@
             <input type="text" id="set-tp" oninput="autoSaveSettings()">
           </div>
           <div class="form-group">
-            <label>Semester</label>
-            <select id="set-semester" onchange="autoSaveSettings()">
+            <label>Semester (Data Terpisah Ganjil &amp; Genap)</label>
+            <select id="set-semester" onchange="onSemesterChange()">
               <option value="Ganjil">Ganjil</option>
               <option value="Genap">Genap</option>
             </select>
@@ -731,7 +731,7 @@
 
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📅 Jadwal Tanggal Pertemuan (1 – 45)</div>
+          <div class="card-title">📅 Jadwal Tanggal Pertemuan (1 – 45) — <span id="label-semester-sched">Semester Ganjil</span></div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <select id="sched-kelas-select" style="width:auto;" onchange="renderScheduleEditor()"></select>
             <span class="badge-autosave">● Tersimpan Otomatis</span>
@@ -818,7 +818,7 @@
 
   <script>
     const MAX_MEETINGS = 45;
-    const STORAGE_KEY = 'siabsen_agenda_smp13_v8_autosave';
+    const STORAGE_KEY = 'siabsen_agenda_smp13_v9_semester';
     const SYNC_CFG_KEY = 'siabsen_sync_config_v2';
     const POLL_INTERVAL_MS = 10000;
 
@@ -837,7 +837,7 @@
       return id;
     })();
 
-    const DEFAULT_SCHEDULES = {
+    const DEFAULT_SCHEDULES_GANJIL = {
       '9.1': { 1: '2026-07-20', 2: '2026-07-22', 3: '2026-07-27', 4: '2026-07-29', 5: '2026-08-03', 6: '2026-08-05', 7: '2026-08-10', 8: '2026-08-12', 9: '2026-08-17', 10: '2026-08-19' },
       '9.2': { 1: '2026-08-03', 2: '2026-08-10', 3: '2026-08-17', 4: '2026-08-24', 5: '2026-08-31', 6: '2026-09-07', 7: '2026-09-14', 8: '2026-09-21', 9: '2026-09-28', 10: '2026-10-05' },
       '9.3': { 1: '2026-07-28', 2: '2026-07-29', 3: '2026-08-04', 4: '2026-08-05', 5: '2026-08-11', 6: '2026-08-12', 7: '2026-08-18', 8: '2026-08-19', 9: '2026-08-25', 10: '2026-08-26' }
@@ -855,7 +855,10 @@
         kepsek: 'Hj. AMAROH, S.Pd., M.M.',
         nipKepsek: '19671121 199003 2 009'
       },
-      schedules: JSON.parse(JSON.stringify(DEFAULT_SCHEDULES)),
+      schedulesBySemester: {
+        Ganjil: JSON.parse(JSON.stringify(DEFAULT_SCHEDULES_GANJIL)),
+        Genap: {}
+      },
       classes: {
         '9.1': [
           { nis: '0123400101', nama: 'ADITYA PRATAMA', lp: 'L' },
@@ -890,19 +893,19 @@
       },
       sessions: [
         {
-          id: 'seed-1', kelas: '9.3', tanggal: '2026-07-28', pertemuan: 1,
+          id: 'seed-1', semester: 'Ganjil', kelas: '9.3', tanggal: '2026-07-28', pertemuan: 1,
           jam: '3-4', kd: '3.1', materi: 'Pertumbuhan dan Perkembangan',
           x: '4', y: '4', statusKbm: 'Selesai', catatan: '', absensi: {}, updatedAt: 1700000001000
         },
         {
-          id: 'seed-2', kelas: '9.3', tanggal: '2026-07-29', pertemuan: 2,
+          id: 'seed-2', semester: 'Ganjil', kelas: '9.3', tanggal: '2026-07-29', pertemuan: 2,
           jam: '1-2', kd: '3.1', materi: 'Pertumbuhan dan Perkembangan',
           x: '4', y: '3', statusKbm: 'Belum Selesai',
           catatan: 'Diskusi kelompok dilanjutkan pertemuan berikutnya',
           absensi: { '3126233453': { status: 'S', ket: 'Demam' } }, updatedAt: 1700000002000
         },
         {
-          id: 'seed-3', kelas: '9.2', tanggal: '2026-08-03', pertemuan: 1,
+          id: 'seed-3', semester: 'Ganjil', kelas: '9.2', tanggal: '2026-08-03', pertemuan: 1,
           jam: '3-4', kd: '3.2', materi: 'Sistem Koordinasi, Reproduksi dan Homeostasis',
           x: '5', y: '4', statusKbm: 'Belum Selesai', catatan: '',
           absensi: {
@@ -913,6 +916,98 @@
       ],
       meta: { updatedAt: 0, updatedBy: '' }
     };
+
+    function normalizeSemesterName(val) {
+      return val === 'Genap' ? 'Genap' : 'Ganjil';
+    }
+
+    function migrateAndNormalizeData(parsed) {
+      const base = parsed && typeof parsed === 'object' ? parsed : {};
+      const settings = {
+        ...JSON.parse(JSON.stringify(DEFAULT_DATA.settings)),
+        ...(base.settings || {})
+      };
+      settings.semester = normalizeSemesterName(settings.semester);
+
+      const classes = base.classes && typeof base.classes === 'object'
+        ? base.classes
+        : JSON.parse(JSON.stringify(DEFAULT_DATA.classes));
+
+      const schedulesBySemester = {
+        Ganjil: {},
+        Genap: {}
+      };
+
+      if (base.schedulesBySemester && typeof base.schedulesBySemester === 'object') {
+        ['Ganjil', 'Genap'].forEach(sem => {
+          const srcSem = base.schedulesBySemester[sem] || {};
+          Object.keys(srcSem).forEach(cls => {
+            schedulesBySemester[sem][cls] = { ...(srcSem[cls] || {}) };
+          });
+        });
+      }
+
+      if (base.schedules && typeof base.schedules === 'object') {
+        Object.keys(base.schedules).forEach(cls => {
+          schedulesBySemester.Ganjil[cls] = {
+            ...(base.schedules[cls] || {}),
+            ...(schedulesBySemester.Ganjil[cls] || {})
+          };
+        });
+      }
+
+      const rawSessions = Array.isArray(base.sessions) ? base.sessions : [];
+      const sessions = rawSessions.map(ses => {
+        const sem = normalizeSemesterName(ses.semester);
+        return {
+          ...ses,
+          semester: sem
+        };
+      });
+
+      const meta = base.meta && typeof base.meta === 'object'
+        ? { updatedAt: Number(base.meta.updatedAt || 0), updatedBy: base.meta.updatedBy || '' }
+        : { updatedAt: 0, updatedBy: '' };
+
+      return {
+        settings,
+        schedulesBySemester,
+        classes,
+        sessions,
+        meta
+      };
+    }
+
+    function getActiveSemester() {
+      return normalizeSemesterName(appData?.settings?.semester);
+    }
+
+    function getSemesterSchedules(sem = getActiveSemester()) {
+      const targetSem = normalizeSemesterName(sem);
+      if (!appData.schedulesBySemester) {
+        appData.schedulesBySemester = { Ganjil: {}, Genap: {} };
+      }
+      if (!appData.schedulesBySemester[targetSem]) {
+        appData.schedulesBySemester[targetSem] = {};
+      }
+      return appData.schedulesBySemester[targetSem];
+    }
+
+    function getSemesterSessions(sem = getActiveSemester()) {
+      const targetSem = normalizeSemesterName(sem);
+      return (appData.sessions || []).filter(s => normalizeSemesterName(s.semester) === targetSem);
+    }
+
+    function updateSemesterLabels() {
+      const sem = getActiveSemester();
+      const labelText = `Semester ${sem}`;
+      const elInp = document.getElementById('label-semester-input');
+      const elAg = document.getElementById('label-semester-agenda');
+      const elSc = document.getElementById('label-semester-sched');
+      if (elInp) elInp.textContent = labelText;
+      if (elAg) elAg.textContent = labelText;
+      if (elSc) elSc.textContent = labelText;
+    }
 
     let appData = loadData();
     let currentAttendanceDraft = {};
@@ -926,20 +1021,15 @@
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('siabsen_agenda_smp13_v8_autosave')
           || localStorage.getItem('siabsen_agenda_smp13_v7')
           || localStorage.getItem('siabsen_agenda_smp13_v6')
           || localStorage.getItem('siabsen_agenda_smp13_v5');
         if (raw) {
-          const parsed = JSON.parse(raw);
-          if (!parsed.schedules) parsed.schedules = JSON.parse(JSON.stringify(DEFAULT_SCHEDULES));
-          if (!parsed.meta) parsed.meta = { updatedAt: 0, updatedBy: '' };
-          if (!Array.isArray(parsed.sessions)) parsed.sessions = [];
-          if (!parsed.classes) parsed.classes = JSON.parse(JSON.stringify(DEFAULT_DATA.classes));
-          if (!parsed.settings) parsed.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
-          return parsed;
+          return migrateAndNormalizeData(JSON.parse(raw));
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      return migrateAndNormalizeData(JSON.parse(JSON.stringify(DEFAULT_DATA)));
     }
 
     function saveData(notify = false) {
@@ -948,6 +1038,7 @@
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       updateHeaderSubtitle();
+      updateSemesterLabels();
       if (notify) showToast('Tersimpan otomatis');
       scheduleCloudPush();
     }
@@ -963,7 +1054,7 @@
     function updateHeaderSubtitle() {
       const s = appData.settings;
       document.getElementById('header-school-subtitle').textContent =
-        `${s.sekolah} • Mata Pelajaran ${s.mapel} • T.P. ${s.tp}`;
+        `${s.sekolah} • Mata Pelajaran ${s.mapel} • Semester ${s.semester} • T.P. ${s.tp}`;
     }
 
     function hideFloatingBadges() {
@@ -990,18 +1081,23 @@
       return `${Number(parts[2])}/${Number(parts[1])}`;
     }
 
-    function getMeetingDateForClass(kelas, pertNum) {
-      if (appData.schedules && appData.schedules[kelas] && appData.schedules[kelas][pertNum]) {
-        return appData.schedules[kelas][pertNum];
+    function getMeetingDateForClass(kelas, pertNum, sem = getActiveSemester()) {
+      const targetSem = normalizeSemesterName(sem);
+      const semSched = getSemesterSchedules(targetSem);
+      if (semSched && semSched[kelas] && semSched[kelas][pertNum]) {
+        return semSched[kelas][pertNum];
       }
-      const existingSes = appData.sessions.find(s => s.kelas === kelas && Number(s.pertemuan) === pertNum);
+      const existingSes = getSemesterSessions(targetSem)
+        .find(s => s.kelas === kelas && Number(s.pertemuan) === pertNum);
       return (existingSes && existingSes.tanggal) || '';
     }
 
     function getEffectiveSessionDate(session) {
-      const schedDate = appData.schedules
-        && appData.schedules[session.kelas]
-        && appData.schedules[session.kelas][Number(session.pertemuan)];
+      const sem = normalizeSemesterName(session.semester);
+      const semSched = getSemesterSchedules(sem);
+      const schedDate = semSched
+        && semSched[session.kelas]
+        && semSched[session.kelas][Number(session.pertemuan)];
       return schedDate || session.tanggal || '';
     }
 
@@ -1011,6 +1107,7 @@
       document.getElementById(tabId).classList.add('active');
       if (btnEl) btnEl.classList.add('active');
 
+      updateSemesterLabels();
       if (tabId === 'tab-input') {
         populatePertemuanDropdown(document.getElementById('inp-kelas').value, Number(document.getElementById('inp-pertemuan').value));
       } else if (tabId === 'tab-agenda') {
@@ -1065,9 +1162,10 @@
     function populatePertemuanDropdown(kelas, selectedPert) {
       const sel = document.getElementById('inp-pertemuan');
       sel.innerHTML = '';
+      const semSessions = getSemesterSessions();
 
       for (let p = 1; p <= MAX_MEETINGS; p++) {
-        const existingSes = appData.sessions.find(s => s.kelas === kelas && Number(s.pertemuan) === p);
+        const existingSes = semSessions.find(s => s.kelas === kelas && Number(s.pertemuan) === p);
         const dateIso = getMeetingDateForClass(kelas, p);
         const shortDate = dateIso ? ` - ${formatDateShortDM(dateIso)}` : '';
         const mark = existingSes ? ' ✓' : '';
@@ -1087,7 +1185,7 @@
       const kelas = document.getElementById('inp-kelas').value;
       document.getElementById('label-kelas-aktif').textContent = `Kelas ${kelas}`;
 
-      const classSessions = appData.sessions.filter(s => s.kelas === kelas);
+      const classSessions = getSemesterSessions().filter(s => s.kelas === kelas);
       const maxPert = classSessions.reduce((m, s) => Math.max(m, Number(s.pertemuan) || 0), 0);
       const nextPert = Math.min(MAX_MEETINGS, maxPert + 1);
 
@@ -1098,7 +1196,7 @@
     function onPertemuanSelectChange() {
       const kelas = document.getElementById('inp-kelas').value;
       const pert = Number(document.getElementById('inp-pertemuan').value) || 1;
-      const existingSes = appData.sessions.find(s => s.kelas === kelas && Number(s.pertemuan) === pert);
+      const existingSes = getSemesterSessions().find(s => s.kelas === kelas && Number(s.pertemuan) === pert);
       const schedDate = getMeetingDateForClass(kelas, pert);
 
       if (existingSes) {
@@ -1120,6 +1218,8 @@
     }
 
     function autoSaveCurrentSession(notify = true) {
+      const sem = getActiveSemester();
+      const semSched = getSemesterSchedules(sem);
       const kelas = document.getElementById('inp-kelas').value;
       const pertemuan = Number(document.getElementById('inp-pertemuan').value) || 1;
       const tanggal = document.getElementById('inp-tanggal').value;
@@ -1131,9 +1231,9 @@
       const statusKbm = document.getElementById('inp-status-kbm').value;
       const catatan = document.getElementById('inp-catatan').value.trim();
 
-      if (!appData.schedules[kelas]) appData.schedules[kelas] = {};
+      if (!semSched[kelas]) semSched[kelas] = {};
       if (tanggal) {
-        appData.schedules[kelas][pertemuan] = tanggal;
+        semSched[kelas][pertemuan] = tanggal;
       }
 
       const cleanAbsensi = {};
@@ -1144,12 +1244,15 @@
         }
       });
 
-      const effectiveDate = tanggal || getMeetingDateForClass(kelas, pertemuan) || new Date().toISOString().slice(0, 10);
-      const existingIdx = appData.sessions.findIndex(s => s.kelas === kelas && Number(s.pertemuan) === pertemuan);
+      const effectiveDate = tanggal || getMeetingDateForClass(kelas, pertemuan, sem) || new Date().toISOString().slice(0, 10);
+      const existingIdx = appData.sessions.findIndex(
+        s => normalizeSemesterName(s.semester) === sem && s.kelas === kelas && Number(s.pertemuan) === pertemuan
+      );
       const nowTs = Date.now();
 
       const payload = {
-        id: existingIdx !== -1 ? appData.sessions[existingIdx].id : ('ses-' + kelas + '-' + pertemuan),
+        id: existingIdx !== -1 ? appData.sessions[existingIdx].id : (`ses-${sem}-${kelas}-${pertemuan}`),
+        semester: sem,
         kelas,
         tanggal: effectiveDate,
         pertemuan,
@@ -1284,13 +1387,13 @@
 
     function renderAgendaManageTable() {
       const tbody = document.getElementById('tbody-agenda-manage');
-      const sorted = [...appData.sessions].sort((a, b) =>
+      const sorted = [...getSemesterSessions()].sort((a, b) =>
         getEffectiveSessionDate(a).localeCompare(getEffectiveSessionDate(b)) || a.jam.localeCompare(b.jam)
       );
       tbody.innerHTML = '';
 
       if (sorted.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#64748b;">Belum ada data pertemuan tersimpan.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b;">Belum ada data pertemuan tersimpan untuk Semester ${getActiveSemester()}.</td></tr>`;
         return;
       }
 
@@ -1322,6 +1425,8 @@
     function editSession(id) {
       const ses = appData.sessions.find(s => s.id === id);
       if (!ses) return;
+      appData.settings.semester = normalizeSemesterName(ses.semester);
+      saveData(false);
       document.getElementById('inp-kelas').value = ses.kelas;
       document.getElementById('label-kelas-aktif').textContent = `Kelas ${ses.kelas}`;
       populatePertemuanDropdown(ses.kelas, Number(ses.pertemuan));
@@ -1343,7 +1448,7 @@
       const container = document.getElementById('agenda-print-container');
       container.className = themeClass;
 
-      let rows = [...appData.sessions].sort((a, b) =>
+      let rows = [...getSemesterSessions()].sort((a, b) =>
         getEffectiveSessionDate(a).localeCompare(getEffectiveSessionDate(b)) || a.jam.localeCompare(b.jam)
       );
       if (filterKelas !== 'ALL') {
@@ -1355,7 +1460,7 @@
 
       let tbodyHtml = '';
       if (rows.length === 0) {
-        tbodyHtml = `<tr><td colspan="9" class="td-center" style="padding:18px;">Belum ada data agenda mengajar untuk filter ini.</td></tr>`;
+        tbodyHtml = `<tr><td colspan="9" class="td-center" style="padding:18px;">Belum ada data agenda mengajar untuk filter ini (${s.semester}).</td></tr>`;
       } else {
         rows.forEach(r => {
           const effDate = getEffectiveSessionDate(r);
@@ -1451,13 +1556,14 @@
 
     function buildAbsenBlockHtml(kelas, blockNumber, addPageBreak) {
       const s = appData.settings;
+      const sem = getActiveSemester();
       const students = appData.classes[kelas] || [];
       const startPert = (blockNumber - 1) * 10 + 1;
       const endPert = Math.min(MAX_MEETINGS, blockNumber * 10);
       const colCount = endPert - startPert + 1;
 
       const sessionByPert = {};
-      appData.sessions
+      getSemesterSessions(sem)
         .filter(ses => ses.kelas === kelas && Number(ses.pertemuan) >= startPert && Number(ses.pertemuan) <= endPert)
         .forEach(ses => {
           sessionByPert[Number(ses.pertemuan)] = ses;
@@ -1467,7 +1573,7 @@
       let headerDateCols = '';
       for (let p = startPert; p <= endPert; p++) {
         headerNumCols += `<th class="col-pert">${p}</th>`;
-        const dateIso = getMeetingDateForClass(kelas, p);
+        const dateIso = getMeetingDateForClass(kelas, p, sem);
         const dateLabel = dateIso ? formatDateShortDM(dateIso) : '&nbsp;';
         headerDateCols += `<th class="col-pert col-tgl-pert">${dateLabel}</th>`;
       }
@@ -1614,7 +1720,7 @@
       document.getElementById('set-sekolah').value = s.sekolah;
       document.getElementById('set-mapel').value = s.mapel;
       document.getElementById('set-tp').value = s.tp;
-      document.getElementById('set-semester').value = s.semester;
+      document.getElementById('set-semester').value = normalizeSemesterName(s.semester);
       document.getElementById('set-titimangsa').value = s.titimangsa;
       document.getElementById('set-guru').value = s.guru;
       document.getElementById('set-nip-guru').value = s.nipGuru;
@@ -1622,12 +1728,30 @@
       document.getElementById('set-nip-kepsek').value = s.nipKepsek;
     }
 
+    function onSemesterChange() {
+      const newSem = normalizeSemesterName(document.getElementById('set-semester').value);
+      appData.settings.semester = newSem;
+      currentAttendanceDraft = {};
+      saveData(true);
+      updateSemesterLabels();
+      renderScheduleEditor();
+      onKelasChange();
+      if (document.getElementById('tab-agenda')?.classList.contains('active')) {
+        renderAgendaManageTable();
+        renderAgendaPreview();
+      }
+      if (document.getElementById('tab-rekap')?.classList.contains('active')) {
+        renderRekapPreview();
+      }
+      showToast(`Aktif: Semester ${newSem}`);
+    }
+
     function autoSaveSettings() {
       appData.settings = {
         sekolah: document.getElementById('set-sekolah').value,
         mapel: document.getElementById('set-mapel').value,
         tp: document.getElementById('set-tp').value,
-        semester: document.getElementById('set-semester').value,
+        semester: normalizeSemesterName(document.getElementById('set-semester').value),
         titimangsa: document.getElementById('set-titimangsa').value,
         guru: document.getElementById('set-guru').value,
         nipGuru: document.getElementById('set-nip-guru').value,
@@ -1638,14 +1762,17 @@
     }
 
     function renderScheduleEditor() {
+      const sem = getActiveSemester();
+      const semSched = getSemesterSchedules(sem);
+      const semSessions = getSemesterSessions(sem);
       const kelas = document.getElementById('sched-kelas-select').value;
-      const sched = (appData.schedules && appData.schedules[kelas]) || {};
+      const sched = (semSched && semSched[kelas]) || {};
       const grid = document.getElementById('schedule-editor-grid');
       grid.innerHTML = '';
 
       for (let p = 1; p <= MAX_MEETINGS; p++) {
         const val = sched[p] || '';
-        const hasSes = appData.sessions.some(s => s.kelas === kelas && Number(s.pertemuan) === p);
+        const hasSes = semSessions.some(s => s.kelas === kelas && Number(s.pertemuan) === p);
         const div = document.createElement('div');
         div.className = 'sched-item' + (hasSes ? ' has-session' : '');
         div.innerHTML = `
@@ -1657,10 +1784,14 @@
     }
 
     function autoSaveScheduleDate(kelas, pert, newDate) {
-      if (!appData.schedules[kelas]) appData.schedules[kelas] = {};
-      appData.schedules[kelas][pert] = newDate;
+      const sem = getActiveSemester();
+      const semSched = getSemesterSchedules(sem);
+      if (!semSched[kelas]) semSched[kelas] = {};
+      semSched[kelas][pert] = newDate;
 
-      const existingSes = appData.sessions.find(s => s.kelas === kelas && Number(s.pertemuan) === pert);
+      const existingSes = appData.sessions.find(
+        s => normalizeSemesterName(s.semester) === sem && s.kelas === kelas && Number(s.pertemuan) === pert
+      );
       if (existingSes && newDate) {
         existingSes.tanggal = newDate;
         existingSes.updatedAt = Date.now();
@@ -1676,12 +1807,14 @@
     }
 
     function generateAndAutoSaveSchedule() {
+      const sem = getActiveSemester();
+      const semSched = getSemesterSchedules(sem);
       const kelas = document.getElementById('sched-kelas-select').value;
       const startStr = document.getElementById('gen-start-date').value;
       const pattern = document.getElementById('gen-pattern').value;
       if (!startStr) return;
 
-      if (!appData.schedules[kelas]) appData.schedules[kelas] = {};
+      if (!semSched[kelas]) semSched[kelas] = {};
       const [y, m, d] = startStr.split('-').map(Number);
       let cur = new Date(y, m - 1, d);
       const inputs = document.querySelectorAll('#schedule-editor-grid input[type="date"]');
@@ -1700,8 +1833,10 @@
         inp.value = dateStr;
 
         const pert = Number(inp.getAttribute('data-pert'));
-        appData.schedules[kelas][pert] = dateStr;
-        const existingSes = appData.sessions.find(s => s.kelas === kelas && Number(s.pertemuan) === pert);
+        semSched[kelas][pert] = dateStr;
+        const existingSes = appData.sessions.find(
+          s => normalizeSemesterName(s.semester) === sem && s.kelas === kelas && Number(s.pertemuan) === pert
+        );
         if (existingSes) {
           existingSes.tanggal = dateStr;
           existingSes.updatedAt = Date.now();
@@ -1749,7 +1884,10 @@
       const clean = namaKelas.trim();
       if (appData.classes[clean]) return;
       appData.classes[clean] = [];
-      if (!appData.schedules[clean]) appData.schedules[clean] = {};
+      ['Ganjil', 'Genap'].forEach(sem => {
+        if (!appData.schedulesBySemester[sem]) appData.schedulesBySemester[sem] = {};
+        if (!appData.schedulesBySemester[sem][clean]) appData.schedulesBySemester[sem][clean] = {};
+      });
       saveData(true);
       populateAllClassSelects();
       document.getElementById('master-kelas-select').value = clean;
@@ -1763,7 +1901,9 @@
       if (Object.keys(appData.classes).length <= 1) return;
       if (!confirm(`Hapus Kelas ${kelas}?`)) return;
       delete appData.classes[kelas];
-      delete appData.schedules[kelas];
+      ['Ganjil', 'Genap'].forEach(sem => {
+        if (appData.schedulesBySemester[sem]) delete appData.schedulesBySemester[sem][kelas];
+      });
       saveData(true);
       populateAllClassSelects();
       renderScheduleEditor();
@@ -1854,11 +1994,15 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (parsed.settings && parsed.classes && parsed.sessions) {
-            if (!parsed.schedules) parsed.schedules = JSON.parse(JSON.stringify(DEFAULT_SCHEDULES));
-            if (!parsed.meta) parsed.meta = { updatedAt: Date.now(), updatedBy: DEVICE_ID };
-            appData = parsed;
+            const migrated = migrateAndNormalizeData(parsed);
+            migrated.meta = { updatedAt: Date.now(), updatedBy: DEVICE_ID };
+            appData = migrated;
+            currentAttendanceDraft = {};
             saveData(true);
             populateAllClassSelects();
+            loadSettingsToForm();
+            renderScheduleEditor();
+            renderMasterStudents();
             onKelasChange();
           }
         } catch (err) {}
@@ -1961,8 +2105,8 @@
     }
 
     function mergeAppData(localObj, remoteObj) {
-      const base = JSON.parse(JSON.stringify(localObj));
-      const rem = JSON.parse(JSON.stringify(remoteObj || {}));
+      const base = migrateAndNormalizeData(localObj);
+      const rem = migrateAndNormalizeData(remoteObj || {});
       const localTs = Number(base.meta?.updatedAt || 0);
       const remoteTs = Number(rem.meta?.updatedAt || 0);
 
@@ -1971,27 +2115,35 @@
         base.classes = { ...(base.classes || {}), ...rem.classes };
       }
 
-      base.schedules = base.schedules || {};
-      if (rem.schedules) {
-        Object.keys(rem.schedules).forEach(k => {
-          base.schedules[k] = { ...(rem.schedules[k] || {}), ...(base.schedules[k] || {}) };
+      base.schedulesBySemester = base.schedulesBySemester || { Ganjil: {}, Genap: {} };
+      ['Ganjil', 'Genap'].forEach(sem => {
+        base.schedulesBySemester[sem] = base.schedulesBySemester[sem] || {};
+        const remSem = (rem.schedulesBySemester && rem.schedulesBySemester[sem]) || {};
+        Object.keys(remSem).forEach(cls => {
+          base.schedulesBySemester[sem][cls] = {
+            ...(remSem[cls] || {}),
+            ...(base.schedulesBySemester[sem][cls] || {})
+          };
         });
-      }
+      });
 
       const mapByKey = new Map();
       (rem.sessions || []).forEach(s => {
-        const key = `${s.kelas}__${Number(s.pertemuan)}`;
-        mapByKey.set(key, s);
+        const sem = normalizeSemesterName(s.semester);
+        const key = `${sem}__${s.kelas}__${Number(s.pertemuan)}`;
+        mapByKey.set(key, { ...s, semester: sem });
       });
       (base.sessions || []).forEach(s => {
-        const key = `${s.kelas}__${Number(s.pertemuan)}`;
+        const sem = normalizeSemesterName(s.semester);
+        const key = `${sem}__${s.kelas}__${Number(s.pertemuan)}`;
         const prev = mapByKey.get(key);
+        const curItem = { ...s, semester: sem };
         if (!prev) {
-          mapByKey.set(key, s);
+          mapByKey.set(key, curItem);
         } else {
-          const sTs = Number(s.updatedAt || localTs || 0);
+          const sTs = Number(curItem.updatedAt || localTs || 0);
           const pTs = Number(prev.updatedAt || remoteTs || 0);
-          mapByKey.set(key, sTs >= pTs ? s : prev);
+          mapByKey.set(key, sTs >= pTs ? curItem : prev);
         }
       });
       base.sessions = Array.from(mapByKey.values());
@@ -2001,6 +2153,7 @@
       } else if (rem.settings) {
         base.settings = { ...rem.settings, ...(base.settings || {}) };
       }
+      base.settings.semester = normalizeSemesterName(base.settings.semester);
 
       base.meta = {
         updatedAt: Math.max(localTs, remoteTs, Date.now()),
@@ -2057,10 +2210,10 @@
     function applyRemotePayload(remote, remoteTs, remoteDevice, showMsg = false) {
       _isApplyingRemote = true;
       appData = mergeAppData(appData, remote);
-      if (!appData.schedules) appData.schedules = JSON.parse(JSON.stringify(DEFAULT_SCHEDULES));
       appData.meta = { updatedAt: Math.max(remoteTs, Number(appData.meta?.updatedAt || 0)), updatedBy: remoteDevice || '' };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       updateHeaderSubtitle();
+      updateSemesterLabels();
 
       const curKelas = document.getElementById('inp-kelas')?.value;
       const curPert = Number(document.getElementById('inp-pertemuan')?.value) || 1;
@@ -2279,6 +2432,7 @@
 
     (function init() {
       updateHeaderSubtitle();
+      updateSemesterLabels();
       populateAllClassSelects();
       onKelasChange();
       bindKeyboardArrowAttendance();
