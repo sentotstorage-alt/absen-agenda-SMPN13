@@ -422,7 +422,6 @@
       table.print-absen-table { font-size: 0.72rem !important; line-height: 1.24 !important; }
       table.print-absen-table th, table.print-absen-table td { padding: 3px 2.5px !important; }
 
-      /* Mencegah baris tabel terpotong / menyebrang antar halaman saat cetak */
       table.print-agenda-table tr,
       table.print-agenda-table td,
       table.print-agenda-table th,
@@ -463,7 +462,7 @@
       <div class="header-actions">
         <span id="sync-status-badge" class="btn btn-outline-light btn-sm" style="cursor:default;">☁️ Cloud: Memuat...</span>
         <button type="button" class="btn btn-outline-light btn-sm" onclick="syncNow(true)">🔄 Sinkronkan</button>
-        <button class="btn btn-outline-light btn-sm" onclick="exportBackupJSON()">💾 Backup Data</button>
+        <button type="button" class="btn btn-outline-light btn-sm" onclick="exportBackupJSON()">💾 Backup Data</button>
         <label class="btn btn-outline-light btn-sm" style="cursor:pointer;">
           📂 Pulihkan
           <input type="file" accept=".json" style="display:none" onchange="importBackupJSON(event)">
@@ -474,10 +473,10 @@
 
   <div class="nav-wrapper">
     <nav class="nav-tabs">
-      <button class="nav-btn active" data-tab="tab-input" onclick="switchTab('tab-input', this)">✅ 1. Input Absen &amp; Agenda</button>
-      <button class="nav-btn" data-tab="tab-agenda" onclick="switchTab('tab-agenda', this)">📘 2. Agenda Harian (Cetak)</button>
-      <button class="nav-btn" data-tab="tab-rekap" onclick="switchTab('tab-rekap', this)">📊 3. Daftar Hadir 10 Pertemuan (Cetak)</button>
-      <button class="nav-btn" data-tab="tab-master" onclick="switchTab('tab-master', this)">⚙️ 4. Kelas, Jadwal &amp; Kop</button>
+      <button type="button" class="nav-btn active" data-tab="tab-input" onclick="switchTab('tab-input', this)">✅ 1. Input Absen &amp; Agenda</button>
+      <button type="button" class="nav-btn" data-tab="tab-agenda" onclick="switchTab('tab-agenda', this)">📘 2. Agenda Harian (Cetak)</button>
+      <button type="button" class="nav-btn" data-tab="tab-rekap" onclick="switchTab('tab-rekap', this)">📊 3. Daftar Hadir 10 Pertemuan (Cetak)</button>
+      <button type="button" class="nav-btn" data-tab="tab-master" onclick="switchTab('tab-master', this)">⚙️ 4. Kelas, Jadwal &amp; Kop</button>
     </nav>
   </div>
 
@@ -544,8 +543,8 @@
         <div class="card-header">
           <div class="card-title">👥 Presensi Siswa — <span id="label-kelas-aktif">Kelas 9.1</span></div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-sm" onclick="setAllHadir()">↺ Semua Hadir (H)</button>
-            <button class="btn btn-primary btn-sm" onclick="autoSaveCurrentSession(true)">✓ Tersimpan Otomatis</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setAllHadir()">↺ Semua Hadir (H)</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="autoSaveCurrentSession(true)">✓ Tersimpan Otomatis</button>
           </div>
         </div>
 
@@ -604,7 +603,7 @@
           </div>
         </div>
         <div class="toolbar-group">
-          <button class="btn btn-primary" onclick="printSection('tab-agenda', 'paper-agenda')">🖨️ Cetak Agenda Guru</button>
+          <button type="button" class="btn btn-primary" onclick="printSection('tab-agenda', 'paper-agenda')">🖨️ Cetak Agenda Guru</button>
         </div>
       </div>
 
@@ -672,7 +671,7 @@
           </div>
         </div>
         <div class="toolbar-group">
-          <button class="btn btn-primary" onclick="printSection('tab-rekap', 'paper-rekap')">🖨️ Cetak Daftar Hadir</button>
+          <button type="button" class="btn btn-primary" onclick="printSection('tab-rekap', 'paper-rekap')">🖨️ Cetak Daftar Hadir</button>
         </div>
       </div>
 
@@ -691,8 +690,1188 @@
             <label>Kode Ruang / ID Sinkron (Harus Sama di Laptop &amp; HP)</label>
             <input type="text" id="sync-room-id" placeholder="contoh: smp13_ipa_guru" oninput="autoSaveSyncConfig()">
           </div>
-          <div class="
-function renderMasterStudents() {
+          <div class="form-group">
+            <label>Supabase Project URL</label>
+            <input type="text" id="sync-sb-url" placeholder="https://xxxx.supabase.co" oninput="autoSaveSyncConfig()">
+          </div>
+          <div class="form-group">
+            <label>Supabase Publishable / Anon Key</label>
+            <input type="text" id="sync-sb-key" placeholder="sb_publishable_... atau eyJ..." oninput="autoSaveSyncConfig()">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏫 Identitas Sekolah &amp; Tanda Tangan</div>
+          <span class="badge-autosave">● Tersimpan Otomatis</span>
+        </div>
+        <div class="grid-form">
+          <div class="form-group">
+            <label>Nama Sekolah</label>
+            <input type="text" id="set-sekolah" oninput="autoSaveSettings()">
+          </div>
+          <div class="form-group">
+            <label>Mata Pelajaran</label>
+            <input type="text" id="set-mapel" oninput="autoSaveSettings()">
+          </div>
+          <div class="form-group">
+            <label>Tahun Pelajaran</label>
+            <input type="text" id="set-tp" oninput="autoSaveSettings()">
+          </div>
+          <div class="form-group">
+            <label>Semester (Data Terpisah Ganjil &amp; Genap)</label>
+            <select id="set-semester" onchange="onSemesterChange()">
+              <option value="Ganjil">Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Kota &amp; Tanggal Tanda Tangan</label>
+            <input type="text" id="set-titimangsa" oninput="autoSaveSettings()">
+          </div>
+          <div class="form-group">
+            <label>Nama Guru Mata Pelajaran</label>
+            <input type="text" id="set-guru" oninput="autoSaveSettings()">
+          </div>
+          <div class="form-group">
+            <label>NIP Guru</label>
+            <input type="text" id="set-nip-guru" oninput="autoSaveSettings()">
+          </div>
+          <div class="form-group">
+            <label>Nama Kepala Sekolah</label>
+            <input type="text" id="set-kepsek" oninput="autoSaveSettings()">
+          </div>
+          <div class="form-group">
+            <label>NIP Kepala Sekolah</label>
+            <input type="text" id="set-nip-kepsek" oninput="autoSaveSettings()">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📅 Jadwal Tanggal Pertemuan (1 – 45) — <span id="label-semester-sched">Semester Ganjil</span></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="sched-kelas-select" style="width:auto;" onchange="renderScheduleEditor()"></select>
+            <span class="badge-autosave">● Tersimpan Otomatis</span>
+          </div>
+        </div>
+
+        <div class="grid-form-wide" style="margin-bottom:10px; align-items:end;">
+          <div class="form-group col-span-3">
+            <label>Tanggal Pertemuan 1</label>
+            <input type="date" id="gen-start-date" value="2026-07-21">
+          </div>
+          <div class="form-group col-span-4">
+            <label>Pola Jadwal Mingguan</label>
+            <select id="gen-pattern">
+              <option value="7">1x Seminggu (+7 hari)</option>
+              <option value="3-4">2x Seminggu (Selang 3 &amp; 4 hari)</option>
+              <option value="2-5">2x Seminggu (Selang 2 &amp; 5 hari)</option>
+            </select>
+          </div>
+          <div class="form-group col-span-5">
+            <button type="button" class="btn btn-secondary" onclick="generateAndAutoSaveSchedule()">⚡ Isi Otomatis &amp; Simpan Jadwal</button>
+          </div>
+        </div>
+
+        <div id="schedule-editor-grid" class="schedule-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">👨‍🎓 Kelas &amp; Daftar Siswa</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="master-kelas-select" style="width:auto;" onchange="renderMasterStudents()"></select>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="tambahKelasBaru()">+ Tambah Kelas</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="hapusKelasAktif()">🗑️ Hapus Kelas</button>
+          </div>
+        </div>
+
+        <div class="grid-form-wide" style="margin-bottom:16px;">
+          <div class="form-group col-span-6">
+            <label>Tambah 1 Siswa (NIS | Nama | L/P)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="add-nis" placeholder="NIS" style="width:130px;">
+              <input type="text" id="add-nama" placeholder="Nama Lengkap Siswa">
+              <select id="add-lp" style="width:72px;">
+                <option value="L">L</option>
+                <option value="P">P</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" onclick="tambahSiswaSatu()">+ Tambah</button>
+            </div>
+          </div>
+          <div class="form-group col-span-6">
+            <label>Impor Massal (Copy-Paste dari Excel)</label>
+            <div style="display:flex; gap:6px;">
+              <textarea id="bulk-siswa" rows="2" placeholder="0126802977&#9;ADRIAN PRASTYO&#9;L"></textarea>
+              <button type="button" class="btn btn-success btn-sm" onclick="imporMassalSiswa()">📥 Impor</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <span id="master-student-count" style="font-size:0.82rem; font-weight:700; color:#1e3a8a;">Total: 0 Siswa</span>
+        </div>
+
+        <div class="table-wrap" style="max-height:360px; overflow-y:auto;">
+          <table class="ui-table">
+            <thead>
+              <tr>
+                <th style="width:50px;">No</th>
+                <th style="width:140px;">NIS</th>
+                <th>Nama Siswa</th>
+                <th style="width:70px;">L/P</th>
+                <th style="width:90px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-master-siswa"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const MAX_MEETINGS = 45;
+    const STORAGE_KEY = 'siabsen_agenda_smp13_v9_semester';
+    const SYNC_CFG_KEY = 'siabsen_sync_config_v2';
+    const POLL_INTERVAL_MS = 10000;
+
+    const DEFAULT_SYNC = {
+      roomId: 'smp13_ipa_guru',
+      url: 'https://gehvfqtewnroeebjotfw.supabase.co',
+      anonKey: 'sb_publishable_tW6mXnacpy1U2Ryd_x62dA_mELeEgcL'
+    };
+
+    const DEVICE_ID = (() => {
+      let id = localStorage.getItem('siabsen_device_id');
+      if (!id) {
+        id = 'dev_' + Math.random().toString(36).slice(2, 9);
+        localStorage.setItem('siabsen_device_id', id);
+      }
+      return id;
+    })();
+
+    const DEFAULT_SCHEDULES_GANJIL = {
+      '9.1': { 1: '2026-07-20', 2: '2026-07-22', 3: '2026-07-27', 4: '2026-07-29', 5: '2026-08-03', 6: '2026-08-05', 7: '2026-08-10', 8: '2026-08-12', 9: '2026-08-17', 10: '2026-08-19' },
+      '9.2': { 1: '2026-08-03', 2: '2026-08-10', 3: '2026-08-17', 4: '2026-08-24', 5: '2026-08-31', 6: '2026-09-07', 7: '2026-09-14', 8: '2026-09-21', 9: '2026-09-28', 10: '2026-10-05' },
+      '9.3': { 1: '2026-07-28', 2: '2026-07-29', 3: '2026-08-04', 4: '2026-08-05', 5: '2026-08-11', 6: '2026-08-12', 7: '2026-08-18', 8: '2026-08-19', 9: '2026-08-25', 10: '2026-08-26' }
+    };
+
+    const DEFAULT_DATA = {
+      settings: {
+        sekolah: 'SMP Negeri 13 Bandar Lampung',
+        mapel: 'IPA',
+        tp: '2026/2027',
+        semester: 'Ganjil',
+        titimangsa: 'Bandar Lampung, 13 Desember 2026',
+        guru: 'SENTOT HARDIONO, S.Pd',
+        nipGuru: '19701215 200012 1 001',
+        kepsek: 'Hj. AMAROH, S.Pd., M.M.',
+        nipKepsek: '19671121 199003 2 009'
+      },
+      schedulesBySemester: {
+        Ganjil: JSON.parse(JSON.stringify(DEFAULT_SCHEDULES_GANJIL)),
+        Genap: {}
+      },
+      classes: {
+        '9.1': [
+          { nis: '0123400101', nama: 'ADITYA PRATAMA', lp: 'L' },
+          { nis: '0123400102', nama: 'AULIA RAHMAWATI', lp: 'P' },
+          { nis: '0123400103', nama: 'BAGAS SAPUTRA', lp: 'L' },
+          { nis: '0123400104', nama: 'CITRA LESTARI', lp: 'P' },
+          { nis: '0123400105', nama: 'DIMAS ANGGARA', lp: 'L' },
+          { nis: '0123400106', nama: 'EKA PUTRI UTAMI', lp: 'P' }
+        ],
+        '9.2': [
+          { nis: '0123400201', nama: 'MUHAMMAD FARIS FEBRIAN', lp: 'L' },
+          { nis: '0123400202', nama: 'REVAN KURNIAWAN', lp: 'L' },
+          { nis: '0123400203', nama: 'NADIA SALSABILA', lp: 'P' },
+          { nis: '0123400204', nama: 'RIZKY RAMADHAN', lp: 'L' },
+          { nis: '0123400205', nama: 'SITI NURHALIZA', lp: 'P' },
+          { nis: '0123400206', nama: 'ZAHRA AMELIA', lp: 'P' }
+        ],
+        '9.3': [
+          { nis: '0126802977', nama: 'ADRIAN PRASTYO', lp: 'L' },
+          { nis: '0129421818', nama: 'AHMAD NUR IHSAN', lp: 'L' },
+          { nis: '3126233453', nama: 'ALISYA ASSARY HIDAYAT', lp: 'P' },
+          { nis: '0123376563', nama: "ALIYYAH MAR'ZAHIROH", lp: 'P' },
+          { nis: '3120314618', nama: 'ALZAN KHOIRUL LATIF', lp: 'L' },
+          { nis: '3127866956', nama: 'AMELIA FEBRICA ANJANI', lp: 'P' },
+          { nis: '0121486678', nama: 'BANITA MASYAHIR RIYYANA', lp: 'P' },
+          { nis: '3127277611', nama: 'BETRIS MAULIDA ZAHRO', lp: 'P' },
+          { nis: '0127359386', nama: 'DIRA ANADYA PUTRI', lp: 'P' },
+          { nis: '0125012506', nama: 'DIVA RAISYA ARDHILA', lp: 'P' },
+          { nis: '0123202134', nama: 'FAKHRI ADNAN RAHARDIAN', lp: 'L' },
+          { nis: '0123647091', nama: 'FRISCA VIOLLA DINANTA', lp: 'P' }
+        ]
+      },
+      sessions: [
+        {
+          id: 'seed-1', semester: 'Ganjil', kelas: '9.3', tanggal: '2026-07-28', pertemuan: 1,
+          jam: '3-4', kd: '3.1', materi: 'Pertumbuhan dan Perkembangan',
+          x: '4', y: '4', statusKbm: 'Selesai', catatan: '', absensi: {}, updatedAt: 1700000001000
+        },
+        {
+          id: 'seed-2', semester: 'Ganjil', kelas: '9.3', tanggal: '2026-07-29', pertemuan: 2,
+          jam: '1-2', kd: '3.1', materi: 'Pertumbuhan dan Perkembangan',
+          x: '4', y: '3', statusKbm: 'Belum Selesai',
+          catatan: 'Diskusi kelompok dilanjutkan pertemuan berikutnya',
+          absensi: { '3126233453': { status: 'S', ket: 'Demam' } }, updatedAt: 1700000002000
+        },
+        {
+          id: 'seed-3', semester: 'Ganjil', kelas: '9.2', tanggal: '2026-08-03', pertemuan: 1,
+          jam: '3-4', kd: '3.2', materi: 'Sistem Koordinasi, Reproduksi dan Homeostasis',
+          x: '5', y: '4', statusKbm: 'Belum Selesai', catatan: '',
+          absensi: {
+            '0123400201': { status: 'S', ket: '' },
+            '0123400202': { status: 'I', ket: 'Acara keluarga' }
+          }, updatedAt: 1700000003000
+        }
+      ],
+      meta: { updatedAt: 0, updatedBy: '' }
+    };
+
+    function normalizeSemesterName(val) {
+      return val === 'Genap' ? 'Genap' : 'Ganjil';
+    }
+
+    function migrateAndNormalizeData(parsed) {
+      const base = parsed && typeof parsed === 'object' ? parsed : {};
+      const settings = {
+        ...JSON.parse(JSON.stringify(DEFAULT_DATA.settings)),
+        ...(base.settings || {})
+      };
+      settings.semester = normalizeSemesterName(settings.semester);
+
+      const classes = base.classes && typeof base.classes === 'object'
+        ? base.classes
+        : JSON.parse(JSON.stringify(DEFAULT_DATA.classes));
+
+      const schedulesBySemester = {
+        Ganjil: {},
+        Genap: {}
+      };
+
+      if (base.schedulesBySemester && typeof base.schedulesBySemester === 'object') {
+        ['Ganjil', 'Genap'].forEach(sem => {
+          const srcSem = base.schedulesBySemester[sem] || {};
+          Object.keys(srcSem).forEach(cls => {
+            schedulesBySemester[sem][cls] = { ...(srcSem[cls] || {}) };
+          });
+        });
+      }
+
+      if (base.schedules && typeof base.schedules === 'object') {
+        Object.keys(base.schedules).forEach(cls => {
+          schedulesBySemester.Ganjil[cls] = {
+            ...(base.schedules[cls] || {}),
+            ...(schedulesBySemester.Ganjil[cls] || {})
+          };
+        });
+      }
+
+      const rawSessions = Array.isArray(base.sessions) ? base.sessions : [];
+      const sessions = rawSessions.map(ses => {
+        const sem = normalizeSemesterName(ses.semester);
+        return {
+          ...ses,
+          semester: sem
+        };
+      });
+
+      const meta = base.meta && typeof base.meta === 'object'
+        ? { updatedAt: Number(base.meta.updatedAt || 0), updatedBy: base.meta.updatedBy || '' }
+        : { updatedAt: 0, updatedBy: '' };
+
+      return {
+        settings,
+        schedulesBySemester,
+        classes,
+        sessions,
+        meta
+      };
+    }
+
+    function getActiveSemester() {
+      return normalizeSemesterName(appData?.settings?.semester);
+    }
+
+    function getSemesterSchedules(sem = getActiveSemester()) {
+      const targetSem = normalizeSemesterName(sem);
+      if (!appData.schedulesBySemester) {
+        appData.schedulesBySemester = { Ganjil: {}, Genap: {} };
+      }
+      if (!appData.schedulesBySemester[targetSem]) {
+        appData.schedulesBySemester[targetSem] = {};
+      }
+      return appData.schedulesBySemester[targetSem];
+    }
+
+    function getSemesterSessions(sem = getActiveSemester()) {
+      const targetSem = normalizeSemesterName(sem);
+      return (appData.sessions || []).filter(s => normalizeSemesterName(s.semester) === targetSem);
+    }
+
+    function updateSemesterLabels() {
+      const sem = getActiveSemester();
+      const labelText = `Semester ${sem}`;
+      const elInp = document.getElementById('label-semester-input');
+      const elAg = document.getElementById('label-semester-agenda');
+      const elSc = document.getElementById('label-semester-sched');
+      if (elInp) elInp.textContent = labelText;
+      if (elAg) elAg.textContent = labelText;
+      if (elSc) elSc.textContent = labelText;
+    }
+
+    let appData = loadData();
+    let currentAttendanceDraft = {};
+    let syncConfig = loadSyncConfig();
+    let _pushTimer = null;
+    let _pollTimer = null;
+    let _isApplyingRemote = false;
+    let _realtimeClient = null;
+    let _realtimeChannel = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('siabsen_agenda_smp13_v8_autosave')
+          || localStorage.getItem('siabsen_agenda_smp13_v7')
+          || localStorage.getItem('siabsen_agenda_smp13_v6')
+          || localStorage.getItem('siabsen_agenda_smp13_v5');
+        if (raw) {
+          return migrateAndNormalizeData(JSON.parse(raw));
+        }
+      } catch (e) {}
+      return migrateAndNormalizeData(JSON.parse(JSON.stringify(DEFAULT_DATA)));
+    }
+
+    function saveData(notify = false) {
+      if (!_isApplyingRemote) {
+        stampAppData();
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      updateHeaderSubtitle();
+      updateSemesterLabels();
+      if (notify) showToast('Tersimpan otomatis');
+      scheduleCloudPush();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function updateHeaderSubtitle() {
+      const s = appData.settings;
+      document.getElementById('header-school-subtitle').textContent =
+        `${s.sekolah} • Mata Pelajaran ${s.mapel} • Semester ${s.semester} • T.P. ${s.tp}`;
+    }
+
+    function hideFloatingBadges() {
+      document.querySelectorAll('body *').forEach(el => {
+        if (el.closest('.app-header, .nav-wrapper, .container, #toast')) return;
+        const txt = (el.textContent || '').trim();
+        if (txt === 'Powered by Netlify' || txt.includes('Powered by Netlify')) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
+
+    function formatDateLongID(isoStr) {
+      if (!isoStr) return '-';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatDateShortDM(isoStr) {
+      if (!isoStr) return '';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      return `${Number(parts[2])}/${Number(parts[1])}`;
+    }
+
+    function getMeetingDateForClass(kelas, pertNum, sem = getActiveSemester()) {
+      const targetSem = normalizeSemesterName(sem);
+      const semSched = getSemesterSchedules(targetSem);
+      if (semSched && semSched[kelas] && semSched[kelas][pertNum]) {
+        return semSched[kelas][pertNum];
+      }
+      const existingSes = getSemesterSessions(targetSem)
+        .find(s => s.kelas === kelas && Number(s.pertemuan) === pertNum);
+      return (existingSes && existingSes.tanggal) || '';
+    }
+
+    function getEffectiveSessionDate(session) {
+      const sem = normalizeSemesterName(session.semester);
+      const semSched = getSemesterSchedules(sem);
+      const schedDate = semSched
+        && semSched[session.kelas]
+        && semSched[session.kelas][Number(session.pertemuan)];
+      return schedDate || session.tanggal || '';
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      updateSemesterLabels();
+      if (tabId === 'tab-input') {
+        populatePertemuanDropdown(document.getElementById('inp-kelas').value, Number(document.getElementById('inp-pertemuan').value));
+      } else if (tabId === 'tab-agenda') {
+        renderAgendaManageTable();
+        renderAgendaPreview();
+      } else if (tabId === 'tab-rekap') {
+        renderRekapPreview();
+      } else if (tabId === 'tab-master') {
+        loadSyncConfigToForm();
+        loadSettingsToForm();
+        renderScheduleEditor();
+        renderMasterStudents();
+      }
+      hideFloatingBadges();
+    }
+
+    function populateAllClassSelects() {
+      const classNames = Object.keys(appData.classes).sort();
+      const selectors = [
+        { id: 'inp-kelas', all: false },
+        { id: 'filter-agenda-kelas', all: true },
+        { id: 'rekap-kelas', all: false },
+        { id: 'master-kelas-select', all: false },
+        { id: 'sched-kelas-select', all: false }
+      ];
+
+      selectors.forEach(cfg => {
+        const sel = document.getElementById(cfg.id);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = '';
+        if (cfg.all) {
+          const opt = document.createElement('option');
+          opt.value = 'ALL';
+          opt.textContent = 'Semua Kelas';
+          sel.appendChild(opt);
+        }
+        classNames.forEach(cn => {
+          const opt = document.createElement('option');
+          opt.value = cn;
+          opt.textContent = `Kelas ${cn}`;
+          sel.appendChild(opt);
+        });
+        if (prev && [...sel.options].some(o => o.value === prev)) {
+          sel.value = prev;
+        } else if (!cfg.all && classNames.includes('9.3')) {
+          sel.value = '9.3';
+        }
+      });
+    }
+
+    function populatePertemuanDropdown(kelas, selectedPert) {
+      const sel = document.getElementById('inp-pertemuan');
+      sel.innerHTML = '';
+      const semSessions = getSemesterSessions();
+
+      for (let p = 1; p <= MAX_MEETINGS; p++) {
+        const existingSes = semSessions.find(s => s.kelas === kelas && Number(s.pertemuan) === p);
+        const dateIso = getMeetingDateForClass(kelas, p);
+        const shortDate = dateIso ? ` - ${formatDateShortDM(dateIso)}` : '';
+        const mark = existingSes ? ' ✓' : '';
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = `Pertemuan ${p}${shortDate}${mark}`;
+        sel.appendChild(opt);
+      }
+
+      if (selectedPert && selectedPert >= 1 && selectedPert <= MAX_MEETINGS) {
+        sel.value = String(selectedPert);
+      }
+    }
+
+    function onKelasChange() {
+      currentAttendanceDraft = {};
+      const kelas = document.getElementById('inp-kelas').value;
+      document.getElementById('label-kelas-aktif').textContent = `Kelas ${kelas}`;
+
+      const classSessions = getSemesterSessions().filter(s => s.kelas === kelas);
+      const maxPert = classSessions.reduce((m, s) => Math.max(m, Number(s.pertemuan) || 0), 0);
+      const nextPert = Math.min(MAX_MEETINGS, maxPert + 1);
+
+      populatePertemuanDropdown(kelas, nextPert);
+      onPertemuanSelectChange();
+    }
+
+    function onPertemuanSelectChange() {
+      const kelas = document.getElementById('inp-kelas').value;
+      const pert = Number(document.getElementById('inp-pertemuan').value) || 1;
+      const existingSes = getSemesterSessions().find(s => s.kelas === kelas && Number(s.pertemuan) === pert);
+      const schedDate = getMeetingDateForClass(kelas, pert);
+
+      if (existingSes) {
+        document.getElementById('inp-tanggal').value = schedDate || existingSes.tanggal || '';
+        document.getElementById('inp-jam').value = existingSes.jam || '1-2';
+        document.getElementById('inp-kd').value = existingSes.kd || '3.1';
+        document.getElementById('inp-materi').value = existingSes.materi || '';
+        document.getElementById('inp-x').value = existingSes.x || '4';
+        document.getElementById('inp-y').value = existingSes.y || '4';
+        document.getElementById('inp-status-kbm').value = existingSes.statusKbm || 'Selesai';
+        document.getElementById('inp-catatan').value = existingSes.catatan || '';
+        currentAttendanceDraft = JSON.parse(JSON.stringify(existingSes.absensi || {}));
+      } else {
+        document.getElementById('inp-tanggal').value = schedDate || '';
+        currentAttendanceDraft = {};
+      }
+
+      renderPresensiTable();
+    }
+
+    function autoSaveCurrentSession(notify = true) {
+      const sem = getActiveSemester();
+      const semSched = getSemesterSchedules(sem);
+      const kelas = document.getElementById('inp-kelas').value;
+      const pertemuan = Number(document.getElementById('inp-pertemuan').value) || 1;
+      const tanggal = document.getElementById('inp-tanggal').value;
+      const jam = document.getElementById('inp-jam').value.trim() || '-';
+      const kd = document.getElementById('inp-kd').value.trim() || '-';
+      const materi = document.getElementById('inp-materi').value.trim() || 'Kegiatan Pembelajaran';
+      const x = document.getElementById('inp-x').value.trim() || '-';
+      const y = document.getElementById('inp-y').value.trim() || '-';
+      const statusKbm = document.getElementById('inp-status-kbm').value;
+      const catatan = document.getElementById('inp-catatan').value.trim();
+
+      if (!semSched[kelas]) semSched[kelas] = {};
+      if (tanggal) {
+        semSched[kelas][pertemuan] = tanggal;
+      }
+
+      const cleanAbsensi = {};
+      Object.keys(currentAttendanceDraft).forEach(nis => {
+        const item = currentAttendanceDraft[nis];
+        if (item.status !== 'H' || (item.ket && item.ket.trim() !== '')) {
+          cleanAbsensi[nis] = { status: item.status, ket: item.ket || '' };
+        }
+      });
+
+      const effectiveDate = tanggal || getMeetingDateForClass(kelas, pertemuan, sem) || new Date().toISOString().slice(0, 10);
+      const existingIdx = appData.sessions.findIndex(
+        s => normalizeSemesterName(s.semester) === sem && s.kelas === kelas && Number(s.pertemuan) === pertemuan
+      );
+      const nowTs = Date.now();
+
+      const payload = {
+        id: existingIdx !== -1 ? appData.sessions[existingIdx].id : (`ses-${sem}-${kelas}-${pertemuan}`),
+        semester: sem,
+        kelas,
+        tanggal: effectiveDate,
+        pertemuan,
+        jam,
+        kd,
+        materi,
+        x,
+        y,
+        statusKbm,
+        catatan,
+        absensi: cleanAbsensi,
+        updatedAt: nowTs
+      };
+
+      if (existingIdx !== -1) {
+        appData.sessions[existingIdx] = payload;
+      } else {
+        appData.sessions.push(payload);
+      }
+
+      saveData(notify);
+      populatePertemuanDropdown(kelas, pertemuan);
+    }
+
+    function renderPresensiTable() {
+      const kelas = document.getElementById('inp-kelas').value;
+      const students = appData.classes[kelas] || [];
+      const tbody = document.getElementById('tbody-presensi');
+      const mobileList = document.getElementById('mobile-presensi-list');
+      tbody.innerHTML = '';
+      if (mobileList) mobileList.innerHTML = '';
+
+      students.forEach((st, idx) => {
+        const draft = currentAttendanceDraft[st.nis] || { status: 'H', ket: '' };
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td style="font-family:monospace; font-size:0.83rem;">${st.nis}</td>
+          <td style="font-weight:600;">${st.nama}</td>
+          <td>${st.lp}</td>
+          <td>
+            <div class="status-group" data-nis="${st.nis}">
+              <button type="button" class="st-btn ${draft.status === 'H' ? 'active-H' : ''}" onclick="setStudentStatus('${st.nis}', 'H')">H</button>
+              <button type="button" class="st-btn ${draft.status === 'S' ? 'active-S' : ''}" onclick="setStudentStatus('${st.nis}', 'S')">S</button>
+              <button type="button" class="st-btn ${draft.status === 'I' ? 'active-I' : ''}" onclick="setStudentStatus('${st.nis}', 'I')">I</button>
+              <button type="button" class="st-btn ${draft.status === 'A' ? 'active-A' : ''}" onclick="setStudentStatus('${st.nis}', 'A')">A</button>
+            </div>
+          </td>
+          <td>
+            <input type="text" value="${draft.ket || ''}" placeholder="Keterangan..." oninput="setStudentKet('${st.nis}', this.value)" style="padding:5px 9px; font-size:0.82rem;">
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        if (mobileList) {
+          const card = document.createElement('div');
+          card.className = 'mob-student-card';
+          card.innerHTML = `
+            <div class="mob-student-header">
+              <div class="mob-student-name">${idx + 1}. ${st.nama} <span class="mob-student-lp">(${st.lp})</span></div>
+            </div>
+            <div class="mob-btn-row" data-nis="${st.nis}">
+              <button type="button" class="mob-st-btn ${draft.status === 'H' ? 'active-H' : ''}" onclick="setStudentStatus('${st.nis}', 'H')">Hadir</button>
+              <button type="button" class="mob-st-btn ${draft.status === 'S' ? 'active-S' : ''}" onclick="setStudentStatus('${st.nis}', 'S')">S</button>
+              <button type="button" class="mob-st-btn ${draft.status === 'I' ? 'active-I' : ''}" onclick="setStudentStatus('${st.nis}', 'I')">I</button>
+              <button type="button" class="mob-st-btn ${draft.status === 'A' ? 'active-A' : ''}" onclick="setStudentStatus('${st.nis}', 'A')">A</button>
+            </div>
+            <input type="text" class="mob-ket-input" value="${draft.ket || ''}" placeholder="Keterangan (opsional)..." oninput="setStudentKet('${st.nis}', this.value)">
+          `;
+          mobileList.appendChild(card);
+        }
+      });
+
+      updateLiveStats();
+    }
+
+    function setStudentStatus(nis, status) {
+      if (!currentAttendanceDraft[nis]) currentAttendanceDraft[nis] = { status: 'H', ket: '' };
+      currentAttendanceDraft[nis].status = status;
+      renderPresensiTable();
+      autoSaveCurrentSession(true);
+    }
+
+    function setStudentKet(nis, ket) {
+      if (!currentAttendanceDraft[nis]) currentAttendanceDraft[nis] = { status: 'H', ket: '' };
+      currentAttendanceDraft[nis].ket = ket;
+      autoSaveCurrentSession(false);
+    }
+
+    function setAllHadir() {
+      currentAttendanceDraft = {};
+      renderPresensiTable();
+      autoSaveCurrentSession(true);
+    }
+
+    function updateLiveStats() {
+      const kelas = document.getElementById('inp-kelas').value;
+      const students = appData.classes[kelas] || [];
+      let s = 0, i = 0, a = 0;
+      students.forEach(st => {
+        const stCode = (currentAttendanceDraft[st.nis] && currentAttendanceDraft[st.nis].status) || 'H';
+        if (stCode === 'S') s++;
+        else if (stCode === 'I') i++;
+        else if (stCode === 'A') a++;
+      });
+      const h = Math.max(0, students.length - (s + i + a));
+      document.getElementById('cnt-h').textContent = h;
+      document.getElementById('cnt-s').textContent = s;
+      document.getElementById('cnt-i').textContent = i;
+      document.getElementById('cnt-a').textContent = a;
+    }
+
+    function formatAttendanceForAgenda(session) {
+      const students = appData.classes[session.kelas] || [];
+      const total = students.length;
+      const absenLines = [];
+      let notPresentCount = 0;
+
+      students.forEach(st => {
+        const rec = session.absensi && session.absensi[st.nis];
+        if (rec && ['S', 'I', 'A'].includes(rec.status)) {
+          notPresentCount++;
+          const extraKet = rec.ket ? ` - ${rec.ket}` : '';
+          absenLines.push(`${st.nama} ( ${rec.status} )${extraKet}`);
+        }
+      });
+
+      const hadirCount = Math.max(0, total - notPresentCount);
+      absenLines.push(`<strong>Hadir: ${hadirCount}/${total}</strong>`);
+      return absenLines.join('<br>');
+    }
+
+    function renderAgendaManageTable() {
+      const tbody = document.getElementById('tbody-agenda-manage');
+      const sorted = [...getSemesterSessions()].sort((a, b) =>
+        getEffectiveSessionDate(a).localeCompare(getEffectiveSessionDate(b)) || a.jam.localeCompare(b.jam)
+      );
+      tbody.innerHTML = '';
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b;">Belum ada data pertemuan tersimpan untuk Semester ${getActiveSemester()}.</td></tr>`;
+        return;
+      }
+
+      sorted.forEach(ses => {
+        const effDate = getEffectiveSessionDate(ses);
+        const students = appData.classes[ses.kelas] || [];
+        let tidakHadir = 0;
+        if (ses.absensi) {
+          Object.values(ses.absensi).forEach(v => { if (['S','I','A'].includes(v.status)) tidakHadir++; });
+        }
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${formatDateLongID(effDate)}</td>
+          <td>${ses.jam}</td>
+          <td><strong>${ses.kelas}</strong></td>
+          <td>Ke-${ses.pertemuan}</td>
+          <td>${ses.kd}</td>
+          <td>${ses.materi}</td>
+          <td>Hadir ${Math.max(0, students.length - tidakHadir)}/${students.length}</td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editSession('${ses.id}')">✏️ Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSession('${ses.id}')">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editSession(id) {
+      const ses = appData.sessions.find(s => s.id === id);
+      if (!ses) return;
+      appData.settings.semester = normalizeSemesterName(ses.semester);
+      saveData(false);
+      document.getElementById('inp-kelas').value = ses.kelas;
+      document.getElementById('label-kelas-aktif').textContent = `Kelas ${ses.kelas}`;
+      populatePertemuanDropdown(ses.kelas, Number(ses.pertemuan));
+      onPertemuanSelectChange();
+      switchTab('tab-input', document.querySelector('[data-tab="tab-input"]'));
+    }
+
+    function deleteSession(id) {
+      if (!confirm('Hapus catatan pertemuan ini?')) return;
+      appData.sessions = appData.sessions.filter(s => s.id !== id);
+      saveData(true);
+      renderAgendaManageTable();
+      renderAgendaPreview();
+    }
+
+    function renderAgendaPreview() {
+      const filterKelas = document.getElementById('filter-agenda-kelas').value;
+      const themeClass = document.getElementById('theme-agenda').value;
+      const container = document.getElementById('agenda-print-container');
+      container.className = themeClass;
+
+      let rows = [...getSemesterSessions()].sort((a, b) =>
+        getEffectiveSessionDate(a).localeCompare(getEffectiveSessionDate(b)) || a.jam.localeCompare(b.jam)
+      );
+      if (filterKelas !== 'ALL') {
+        rows = rows.filter(r => r.kelas === filterKelas);
+      }
+
+      const s = appData.settings;
+      const subtitleFilter = filterKelas === 'ALL' ? 'Semua Kelas' : `Kelas ${filterKelas}`;
+
+      let tbodyHtml = '';
+      if (rows.length === 0) {
+        tbodyHtml = `<tr><td colspan="9" class="td-center" style="padding:18px;">Belum ada data agenda mengajar untuk filter ini (${s.semester}).</td></tr>`;
+      } else {
+        rows.forEach(r => {
+          const effDate = getEffectiveSessionDate(r);
+          const statusCell = r.catatan
+            ? `<strong>${r.statusKbm}</strong><br><span style="font-size:0.76rem; color:#334155;">${r.catatan}</span>`
+            : r.statusKbm;
+
+          tbodyHtml += `
+            <tr>
+              <td class="td-center td-nowrap">${formatDateLongID(effDate)}</td>
+              <td class="td-center td-nowrap">${r.jam}</td>
+              <td class="td-center td-nowrap">${r.kelas}</td>
+              <td class="td-center">${r.kd}</td>
+              <td>${r.materi}</td>
+              <td class="td-center">${r.x}</td>
+              <td class="td-center">${r.y}</td>
+              <td>${statusCell}</td>
+              <td>${formatAttendanceForAgenda(r)}</td>
+            </tr>
+          `;
+        });
+      }
+
+      container.innerHTML = `
+        <div class="paper-sheet">
+          <div class="doc-header-left-logo">
+            <img src="https://i.ibb.co.com/Zz9dbRD/logosmp13.png" alt="Logo Sekolah" class="doc-logo" onerror="this.style.display='none'">
+            <div class="doc-title-block">
+              <h2>Agenda Harian Mengajar</h2>
+              <p>${s.sekolah} • Mata Pelajaran ${s.mapel} (${subtitleFilter}) • Semester ${s.semester} T.P. ${s.tp}</p>
+            </div>
+          </div>
+
+          <table class="print-agenda-table">
+            <thead>
+              <tr>
+                <th style="width:92px;">Tanggal</th>
+                <th style="width:58px;">Jam<br>Ke</th>
+                <th style="width:56px;">Kelas</th>
+                <th style="width:68px;">No.<br>KD/RPP</th>
+                <th>Kompetensi Dasar / Indikator</th>
+                <th style="width:36px;">X</th>
+                <th style="width:36px;">Y</th>
+                <th style="width:145px;">Selesai /<br>Belum +<br>Alasan</th>
+                <th style="width:210px;">Absensi Siswa</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tbodyHtml}
+            </tbody>
+          </table>
+
+          <div class="sign-grid">
+            <div class="sign-box">
+              <div>Mengetahui,</div>
+              <div><strong>Kepala Sekolah</strong></div>
+              <div class="sign-space"></div>
+              <div class="sign-name">${s.kepsek}</div>
+              <div>NIP. ${s.nipKepsek}</div>
+            </div>
+            <div class="sign-box">
+              <div>${s.titimangsa}</div>
+              <div><strong>Guru Mata Pelajaran</strong></div>
+              <div class="sign-space"></div>
+              <div class="sign-name">${s.guru}</div>
+              <div>NIP. ${s.nipGuru}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRekapPreview() {
+      const kelas = document.getElementById('rekap-kelas').value;
+      const blokVal = document.getElementById('rekap-blok').value;
+      const themeClass = document.getElementById('theme-rekap').value;
+      const container = document.getElementById('rekap-print-container');
+      container.className = themeClass;
+
+      let blocks;
+      if (blokVal === 'ALL_40') {
+        blocks = [1, 2, 3, 4];
+      } else if (blokVal === 'ALL') {
+        blocks = [1, 2, 3, 4, 5];
+      } else {
+        blocks = [Number(blokVal)];
+      }
+
+      container.innerHTML = blocks.map((b, idx) =>
+        buildAbsenBlockHtml(kelas, b, idx < blocks.length - 1)
+      ).join('');
+    }
+
+    function buildAbsenBlockHtml(kelas, blockNumber, addPageBreak) {
+      const s = appData.settings;
+      const sem = getActiveSemester();
+      const students = appData.classes[kelas] || [];
+      const startPert = (blockNumber - 1) * 10 + 1;
+      const endPert = Math.min(MAX_MEETINGS, blockNumber * 10);
+      const colCount = endPert - startPert + 1;
+
+      const sessionByPert = {};
+      getSemesterSessions(sem)
+        .filter(ses => ses.kelas === kelas && Number(ses.pertemuan) >= startPert && Number(ses.pertemuan) <= endPert)
+        .forEach(ses => {
+          sessionByPert[Number(ses.pertemuan)] = ses;
+        });
+
+      let headerNumCols = '';
+      let headerDateCols = '';
+      for (let p = startPert; p <= endPert; p++) {
+        headerNumCols += `<th class="col-pert">${p}</th>`;
+        const dateIso = getMeetingDateForClass(kelas, p, sem);
+        const dateLabel = dateIso ? formatDateShortDM(dateIso) : '&nbsp;';
+        headerDateCols += `<th class="col-pert col-tgl-pert">${dateLabel}</th>`;
+      }
+
+      let totalAllS = 0, totalAllI = 0, totalAllA = 0;
+      let countL = 0, countP = 0;
+      let bodyRows = '';
+
+      students.forEach((st, idx) => {
+        if (st.lp === 'L') countL++;
+        if (st.lp === 'P') countP++;
+
+        let rowS = 0, rowI = 0, rowA = 0;
+        let meetingCells = '';
+
+        for (let p = startPert; p <= endPert; p++) {
+          const ses = sessionByPert[p];
+          let cellVal = '';
+          if (ses && ses.absensi && ses.absensi[st.nis]) {
+            const code = ses.absensi[st.nis].status;
+            if (code === 'S') { cellVal = 'S'; rowS++; }
+            else if (code === 'I') { cellVal = 'I'; rowI++; }
+            else if (code === 'A') { cellVal = 'A'; rowA++; }
+          }
+          meetingCells += `<td class="col-pert">${cellVal}</td>`;
+        }
+
+        totalAllS += rowS;
+        totalAllI += rowI;
+        totalAllA += rowA;
+        const rowSigma = rowS + rowI + rowA;
+
+        bodyRows += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td style="font-family:monospace;">${st.nis}</td>
+            <td class="col-nama">${st.nama}</td>
+            <td>${st.lp}</td>
+            ${meetingCells}
+            <td>${rowS || ''}</td>
+            <td>${rowI || ''}</td>
+            <td>${rowA || ''}</td>
+            <td style="font-weight:700;">${rowSigma || ''}</td>
+          </tr>
+        `;
+      });
+
+      const grandSigma = totalAllS + totalAllI + totalAllA;
+      const summaryColspan = 4 + colCount;
+
+      return `
+        <div class="paper-sheet ${addPageBreak ? 'page-break' : ''}">
+          <div class="absen-doc-title-row">
+            <div class="absen-doc-heading-center">
+              <h3>DAFTAR HADIR SISWA KELAS ${kelas}</h3>
+              <h3>${s.sekolah.toUpperCase()}</h3>
+              <h3>T.P. ${s.tp}</h3>
+            </div>
+          </div>
+
+          <div class="absen-meta-row">
+            <div>Mata pelajaran : ${s.mapel}</div>
+            <div>Semester : ${s.semester}</div>
+          </div>
+
+          <table class="print-absen-table">
+            <colgroup>
+              <col style="width:28px;">
+              <col style="width:82px;">
+              <col>
+              <col style="width:28px;">
+              ${Array.from({ length: colCount }, () => '<col style="width:28px;">').join('')}
+              <col style="width:24px;">
+              <col style="width:24px;">
+              <col style="width:24px;">
+              <col style="width:26px;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowspan="3">No</th>
+                <th rowspan="3">NIS</th>
+                <th rowspan="3">NAMA</th>
+                <th rowspan="3">L/P</th>
+                <th colspan="${colCount}">Pertemuan ke / Tanggal</th>
+                <th rowspan="3">S</th>
+                <th rowspan="3">I</th>
+                <th rowspan="3">A</th>
+                <th rowspan="3">&Sigma;</th>
+              </tr>
+              <tr>${headerNumCols}</tr>
+              <tr>${headerDateCols}</tr>
+            </thead>
+            <tbody>
+              ${bodyRows}
+              <tr class="summary-row">
+                <td colspan="${summaryColspan}" style="text-align:center;">Jumlah tidak hadir</td>
+                <td>${totalAllS || ''}</td>
+                <td>${totalAllI || ''}</td>
+                <td>${totalAllA || ''}</td>
+                <td>${grandSigma || ''}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="absen-footnote">
+            Keterangan: S = Sakit &bull; I = Izin &bull; A = Alpa (Tanpa Keterangan) &bull; Kolom kosong = Hadir
+          </div>
+
+          <div class="sign-grid-right-only">
+            <div class="gender-recap">
+              <table>
+                <tr><td>Laki-laki</td><td>=</td><td><strong>${countL} Siswa</strong></td></tr>
+                <tr><td>Perempuan</td><td>=</td><td><strong>${countP} Siswa</strong></td></tr>
+                <tr><td>Jumlah</td><td>=</td><td><strong>${students.length} Siswa</strong></td></tr>
+              </table>
+            </div>
+            <div class="sign-box">
+              <div>${s.titimangsa}</div>
+              <div>Guru Mata Pelajaran</div>
+              <div class="sign-space"></div>
+              <div class="sign-name">${s.guru}</div>
+              <div>NIP. ${s.nipGuru}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function printSection(sectionId, paperSelectId) {
+      const sizeValue = document.getElementById(paperSelectId).value;
+      document.getElementById('dynamic-page-style').innerHTML = `
+        @page {
+          size: ${sizeValue};
+          margin: 8mm 8mm 8mm 22mm;
+        }
+      `;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('print-target'));
+      document.getElementById(sectionId).classList.add('print-target');
+      setTimeout(() => window.print(), 100);
+    }
+
+    function loadSettingsToForm() {
+      const s = appData.settings;
+      document.getElementById('set-sekolah').value = s.sekolah;
+      document.getElementById('set-mapel').value = s.mapel;
+      document.getElementById('set-tp').value = s.tp;
+      document.getElementById('set-semester').value = normalizeSemesterName(s.semester);
+      document.getElementById('set-titimangsa').value = s.titimangsa;
+      document.getElementById('set-guru').value = s.guru;
+      document.getElementById('set-nip-guru').value = s.nipGuru;
+      document.getElementById('set-kepsek').value = s.kepsek;
+      document.getElementById('set-nip-kepsek').value = s.nipKepsek;
+    }
+
+    function onSemesterChange() {
+      const newSem = normalizeSemesterName(document.getElementById('set-semester').value);
+      appData.settings.semester = newSem;
+      currentAttendanceDraft = {};
+      saveData(true);
+      updateSemesterLabels();
+      renderScheduleEditor();
+      onKelasChange();
+      if (document.getElementById('tab-agenda')?.classList.contains('active')) {
+        renderAgendaManageTable();
+        renderAgendaPreview();
+      }
+      if (document.getElementById('tab-rekap')?.classList.contains('active')) {
+        renderRekapPreview();
+      }
+      showToast(`Aktif: Semester ${newSem}`);
+    }
+
+    function autoSaveSettings() {
+      appData.settings = {
+        sekolah: document.getElementById('set-sekolah').value,
+        mapel: document.getElementById('set-mapel').value,
+        tp: document.getElementById('set-tp').value,
+        semester: normalizeSemesterName(document.getElementById('set-semester').value),
+        titimangsa: document.getElementById('set-titimangsa').value,
+        guru: document.getElementById('set-guru').value,
+        nipGuru: document.getElementById('set-nip-guru').value,
+        kepsek: document.getElementById('set-kepsek').value,
+        nipKepsek: document.getElementById('set-nip-kepsek').value
+      };
+      saveData(false);
+    }
+
+    function renderScheduleEditor() {
+      const sem = getActiveSemester();
+      const semSched = getSemesterSchedules(sem);
+      const semSessions = getSemesterSessions(sem);
+      const kelas = document.getElementById('sched-kelas-select').value;
+      const sched = (semSched && semSched[kelas]) || {};
+      const grid = document.getElementById('schedule-editor-grid');
+      grid.innerHTML = '';
+
+      for (let p = 1; p <= MAX_MEETINGS; p++) {
+        const val = sched[p] || '';
+        const hasSes = semSessions.some(s => s.kelas === kelas && Number(s.pertemuan) === p);
+        const div = document.createElement('div');
+        div.className = 'sched-item' + (hasSes ? ' has-session' : '');
+        div.innerHTML = `
+          <span class="sched-label">Pert. ${p}</span>
+          <input type="date" data-pert="${p}" value="${val}" onchange="autoSaveScheduleDate('${kelas}', ${p}, this.value)">
+        `;
+        grid.appendChild(div);
+      }
+    }
+
+    function autoSaveScheduleDate(kelas, pert, newDate) {
+      const sem = getActiveSemester();
+      const semSched = getSemesterSchedules(sem);
+      if (!semSched[kelas]) semSched[kelas] = {};
+      semSched[kelas][pert] = newDate;
+
+      const existingSes = appData.sessions.find(
+        s => normalizeSemesterName(s.semester) === sem && s.kelas === kelas && Number(s.pertemuan) === pert
+      );
+      if (existingSes && newDate) {
+        existingSes.tanggal = newDate;
+        existingSes.updatedAt = Date.now();
+      }
+      saveData(true);
+      if (document.getElementById('inp-kelas').value === kelas) {
+        const curPert = Number(document.getElementById('inp-pertemuan').value) || 1;
+        populatePertemuanDropdown(kelas, curPert);
+        if (curPert === pert && newDate) {
+          document.getElementById('inp-tanggal').value = newDate;
+        }
+      }
+    }
+
+    function generateAndAutoSaveSchedule() {
+      const sem = getActiveSemester();
+      const semSched = getSemesterSchedules(sem);
+      const kelas = document.getElementById('sched-kelas-select').value;
+      const startStr = document.getElementById('gen-start-date').value;
+      const pattern = document.getElementById('gen-pattern').value;
+      if (!startStr) return;
+
+      if (!semSched[kelas]) semSched[kelas] = {};
+      const [y, m, d] = startStr.split('-').map(Number);
+      let cur = new Date(y, m - 1, d);
+      const inputs = document.querySelectorAll('#schedule-editor-grid input[type="date"]');
+
+      inputs.forEach((inp, idx) => {
+        if (idx > 0) {
+          let step = 7;
+          if (pattern === '3-4') step = (idx % 2 === 1) ? 3 : 4;
+          else if (pattern === '2-5') step = (idx % 2 === 1) ? 2 : 5;
+          cur.setDate(cur.getDate() + step);
+        }
+        const yyyy = cur.getFullYear();
+        const mm = String(cur.getMonth() + 1).padStart(2, '0');
+        const dd = String(cur.getDate()).padStart(2, '0');
+        const dateStr = `${yyyy}-${mm}-${dd}`;
+        inp.value = dateStr;
+
+        const pert = Number(inp.getAttribute('data-pert'));
+        semSched[kelas][pert] = dateStr;
+        const existingSes = appData.sessions.find(
+          s => normalizeSemesterName(s.semester) === sem && s.kelas === kelas && Number(s.pertemuan) === pert
+        );
+        if (existingSes) {
+          existingSes.tanggal = dateStr;
+          existingSes.updatedAt = Date.now();
+        }
+      });
+
+      saveData(true);
+      if (document.getElementById('inp-kelas').value === kelas) {
+        const curPert = Number(document.getElementById('inp-pertemuan').value) || 1;
+        populatePertemuanDropdown(kelas, curPert);
+        onPertemuanSelectChange();
+      }
+    }
+
+    function renderMasterStudents() {
       const kelas = document.getElementById('master-kelas-select').value;
       const students = appData.classes[kelas] || [];
       const tbody = document.getElementById('tbody-master-siswa');
@@ -713,7 +1892,7 @@ function renderMasterStudents() {
           <td style="font-family:monospace;">${st.nis}</td>
           <td>${st.nama}</td>
           <td>${st.lp}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="hapusSiswa('${kelas}', ${idx})">Hapus</button></td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="hapusSiswa('${kelas}', ${idx})">Hapus</button></td>
         `;
         tbody.appendChild(tr);
       });
