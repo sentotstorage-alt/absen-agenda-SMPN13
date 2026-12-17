@@ -237,6 +237,102 @@
     .st-btn.active-I { background: #4f46e5; color: #ffffff; border-color: #4338ca; }
     .st-btn.active-A { background: #dc2626; color: #ffffff; border-color: #b91c1c; }
 
+    /* Tampilan Absen Khusus HP (Proporsional & Terlihat Semua) */
+    .mobile-presensi-list { display: none; }
+
+    .mob-student-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .mob-student-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mob-student-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .mob-student-lp {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .mob-btn-row {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .mob-st-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: #64748b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .mob-st-btn.active-H {
+      background: #10b981;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .mob-st-btn.active-S {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+
+    .mob-st-btn.active-I {
+      background: #4f46e5;
+      border-color: #4338ca;
+      color: #ffffff;
+    }
+
+    .mob-st-btn.active-A {
+      background: #dc2626;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+
+    .mob-ket-input {
+      width: 100%;
+      padding: 7px 10px !important;
+      font-size: 0.8rem !important;
+      border-radius: 9px !important;
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 12px 40px; }
+      .card { padding: 14px; border-radius: 14px; }
+      .desktop-presensi-wrap { display: none; }
+      .mobile-presensi-list { display: block; }
+    }
+
     .print-toolbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
       background: var(--grad-soft); padding: 14px 16px; border-radius: 12px; border: 1px solid #bae6fd; margin-bottom: 18px;
@@ -439,7 +535,7 @@
           <span class="stat-pill stat-a">Alpa (A): <strong id="cnt-a">0</strong></span>
         </div>
 
-        <div class="table-wrap">
+        <div class="table-wrap desktop-presensi-wrap">
           <table class="ui-table">
             <thead>
               <tr>
@@ -454,6 +550,8 @@
             <tbody id="tbody-presensi"></tbody>
           </table>
         </div>
+
+        <div id="mobile-presensi-list" class="mobile-presensi-list"></div>
       </div>
     </section>
 
@@ -1080,7 +1178,9 @@
       const kelas = document.getElementById('inp-kelas').value;
       const students = appData.classes[kelas] || [];
       const tbody = document.getElementById('tbody-presensi');
+      const mobileList = document.getElementById('mobile-presensi-list');
       tbody.innerHTML = '';
+      if (mobileList) mobileList.innerHTML = '';
 
       students.forEach((st, idx) => {
         const draft = currentAttendanceDraft[st.nis] || { status: 'H', ket: '' };
@@ -1103,6 +1203,24 @@
           </td>
         `;
         tbody.appendChild(tr);
+
+        if (mobileList) {
+          const card = document.createElement('div');
+          card.className = 'mob-student-card';
+          card.innerHTML = `
+            <div class="mob-student-header">
+              <div class="mob-student-name">${idx + 1}. ${st.nama} <span class="mob-student-lp">(${st.lp})</span></div>
+            </div>
+            <div class="mob-btn-row" data-nis="${st.nis}">
+              <button type="button" class="mob-st-btn ${draft.status === 'H' ? 'active-H' : ''}" onclick="setStudentStatus('${st.nis}', 'H')">Hadir</button>
+              <button type="button" class="mob-st-btn ${draft.status === 'S' ? 'active-S' : ''}" onclick="setStudentStatus('${st.nis}', 'S')">S</button>
+              <button type="button" class="mob-st-btn ${draft.status === 'I' ? 'active-I' : ''}" onclick="setStudentStatus('${st.nis}', 'I')">I</button>
+              <button type="button" class="mob-st-btn ${draft.status === 'A' ? 'active-A' : ''}" onclick="setStudentStatus('${st.nis}', 'A')">A</button>
+            </div>
+            <input type="text" class="mob-ket-input" value="${draft.ket || ''}" placeholder="Keterangan (opsional)..." oninput="setStudentKet('${st.nis}', this.value)">
+          `;
+          mobileList.appendChild(card);
+        }
       });
 
       updateLiveStats();
