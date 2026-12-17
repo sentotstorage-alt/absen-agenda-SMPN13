@@ -421,6 +421,27 @@
       .absen-meta-row { font-size: 0.76rem !important; margin-bottom: 4px !important; }
       table.print-absen-table { font-size: 0.72rem !important; line-height: 1.24 !important; }
       table.print-absen-table th, table.print-absen-table td { padding: 3px 2.5px !important; }
+
+      /* Mencegah baris tabel terpotong / menyebrang antar halaman saat cetak */
+      table.print-agenda-table tr,
+      table.print-agenda-table td,
+      table.print-agenda-table th,
+      table.print-absen-table tr,
+      table.print-absen-table td,
+      table.print-absen-table th {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      table.print-agenda-table thead,
+      table.print-absen-table thead {
+        display: table-header-group;
+      }
+
+      table.print-agenda-table tbody tr {
+        page-break-after: auto;
+      }
+
       .sign-grid-right-only { margin-top: 10px !important; font-size: 0.75rem !important; line-height: 1.28 !important; }
       .sign-space { height: 40px !important; }
       .page-break { page-break-after: always; break-after: page; }
@@ -1930,14 +1951,16 @@
       const raw = document.getElementById('bulk-siswa').value.trim();
       if (!raw) return;
 
-      const lines = raw.split(/\r?\n/);
+      const lines = raw.split(/
+?
+/);
       let added = 0;
       lines.forEach(line => {
         const cleanLine = line.trim();
         if (!cleanLine) return;
         let nis = '-', nama = '', lp = 'L';
-        if (cleanLine.includes('\t')) {
-          const parts = cleanLine.split('\t').map(p => p.trim());
+        if (cleanLine.includes('	')) {
+          const parts = cleanLine.split('	').map(p => p.trim());
           nis = parts[0] || '-';
           nama = (parts[1] || '').toUpperCase();
           lp = (parts[2] || 'L').toUpperCase().startsWith('P') ? 'P' : 'L';
