@@ -99,13 +99,13 @@
       color: var(--slate-600);
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 700;
-      font-size: 0.88rem;
-      padding: 10px 16px;
+      font-size: 0.86rem;
+      padding: 10px 14px;
       border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .nav-btn:hover { background: var(--sky-tint); color: var(--blue-dark); }
@@ -237,7 +237,7 @@
     .st-btn.active-I { background: #4f46e5; color: #ffffff; border-color: #4338ca; }
     .st-btn.active-A { background: #dc2626; color: #ffffff; border-color: #b91c1c; }
 
-    /* Tampilan Absen Khusus HP (Proporsional & Terlihat Semua) */
+    /* Tampilan Absen Khusus HP */
     .mobile-presensi-list { display: none; }
 
     .mob-student-card {
@@ -295,29 +295,10 @@
       white-space: nowrap;
     }
 
-    .mob-st-btn.active-H {
-      background: #10b981;
-      border-color: #059669;
-      color: #ffffff;
-    }
-
-    .mob-st-btn.active-S {
-      background: #f59e0b;
-      border-color: #d97706;
-      color: #ffffff;
-    }
-
-    .mob-st-btn.active-I {
-      background: #4f46e5;
-      border-color: #4338ca;
-      color: #ffffff;
-    }
-
-    .mob-st-btn.active-A {
-      background: #dc2626;
-      border-color: #b91c1c;
-      color: #ffffff;
-    }
+    .mob-st-btn.active-H { background: #10b981; border-color: #059669; color: #ffffff; }
+    .mob-st-btn.active-S { background: #f59e0b; border-color: #d97706; color: #ffffff; }
+    .mob-st-btn.active-I { background: #4f46e5; border-color: #4338ca; color: #ffffff; }
+    .mob-st-btn.active-A { background: #dc2626; border-color: #b91c1c; color: #ffffff; }
 
     .mob-ket-input {
       width: 100%;
@@ -341,9 +322,10 @@
 
     .paper-sheet {
       background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;
-      padding: 20px 24px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      padding: 16px 18px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
       margin: 0 auto 24px; color: #0f172a; overflow-x: auto;
     }
+    #rekap-all-print-container .paper-sheet { padding: 10px 12px; }
 
     .doc-header-left-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
     .doc-logo { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
@@ -375,12 +357,64 @@
     table.print-absen-table th.col-pert, table.print-absen-table td.col-pert { width: 28px; padding: 2.5px 1px; overflow: hidden; }
     table.print-absen-table th.col-tgl-pert { font-size: 0.55rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; padding: 2px 1px; white-space: nowrap; }
 
-    .theme-bw table.print-absen-table th, .theme-bw table.print-absen-table td { border-color: #000 !important; }
-    .theme-bw table.print-absen-table thead th { background-color: #f1f5f9 !important; color: #000 !important; }
+    /* Tabel Rekap 1 s.d. Terakhir (Auto-scale proporsional) */
+    table.print-rekap-all-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.66rem;
+      line-height: 1.15;
+      table-layout: fixed;
+    }
+    table.print-rekap-all-table th,
+    table.print-rekap-all-table td {
+      border: 1px solid #475569;
+      padding: 2px 1px;
+      text-align: center;
+      color: #0f172a;
+      overflow: hidden;
+    }
+    table.print-rekap-all-table thead th {
+      background-color: #dbeafe;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    table.print-rekap-all-table th.col-pert-all,
+    table.print-rekap-all-table td.col-pert-all {
+      padding: 1.5px 0;
+      font-size: 0.58rem;
+    }
+    table.print-rekap-all-table th.col-tgl-all {
+      font-size: 0.44rem;
+      font-weight: 600;
+      letter-spacing: -0.05em;
+      line-height: 1.02;
+      padding: 1.5px 0;
+      white-space: nowrap;
+    }
+    table.print-rekap-all-table td.col-nama {
+      text-align: left;
+      padding-left: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    table.print-rekap-all-table tr.summary-row td {
+      font-weight: 700;
+      background-color: #eff6ff;
+    }
+
+    .theme-bw table.print-absen-table th,
+    .theme-bw table.print-absen-table td,
+    .theme-bw table.print-rekap-all-table th,
+    .theme-bw table.print-rekap-all-table td { border-color: #000 !important; }
+
+    .theme-bw table.print-absen-table thead th,
+    .theme-bw table.print-rekap-all-table thead th { background-color: #f1f5f9 !important; color: #000 !important; }
 
     table.print-absen-table td.col-nama { text-align: left; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     table.print-absen-table tr.summary-row td { font-weight: 700; background-color: #eff6ff; }
-    .theme-bw table.print-absen-table tr.summary-row td { background-color: #f8fafc !important; }
+    .theme-bw table.print-absen-table tr.summary-row td,
+    .theme-bw table.print-rekap-all-table tr.summary-row td { background-color: #f8fafc !important; }
     .absen-footnote { font-size: 0.69rem; color: #334155; margin-top: 4px; }
 
     .sign-grid { display: flex; justify-content: space-between; margin-top: 22px; padding-top: 12px; border-top: 1px dashed #cbd5e1; font-size: 0.82rem; }
@@ -421,19 +455,29 @@
       .absen-meta-row { font-size: 0.76rem !important; margin-bottom: 4px !important; }
       table.print-absen-table { font-size: 0.72rem !important; line-height: 1.24 !important; }
       table.print-absen-table th, table.print-absen-table td { padding: 3px 2.5px !important; }
+      #tab-rekap-all.print-target .paper-sheet { padding: 3px 4px 0 4px !important; }
+      table.print-rekap-all-table { font-size: 0.60rem !important; line-height: 1.18 !important; }
+      table.print-rekap-all-table th, table.print-rekap-all-table td { padding: 2.1px 0.5px !important; }
+      table.print-rekap-all-table tbody td { height: 13.6px !important; }
+      table.print-rekap-all-table th.col-pert-all, table.print-rekap-all-table td.col-pert-all { font-size: 0.54rem !important; }
+      table.print-rekap-all-table th.col-tgl-all { font-size: 0.41rem !important; }
 
       table.print-agenda-table tr,
       table.print-agenda-table td,
       table.print-agenda-table th,
       table.print-absen-table tr,
       table.print-absen-table td,
-      table.print-absen-table th {
+      table.print-absen-table th,
+      table.print-rekap-all-table tr,
+      table.print-rekap-all-table td,
+      table.print-rekap-all-table th {
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
 
       table.print-agenda-table thead,
-      table.print-absen-table thead {
+      table.print-absen-table thead,
+      table.print-rekap-all-table thead {
         display: table-header-group;
       }
 
@@ -441,8 +485,8 @@
         page-break-after: auto;
       }
 
-      .sign-grid-right-only { margin-top: 10px !important; font-size: 0.75rem !important; line-height: 1.28 !important; }
-      .sign-space { height: 40px !important; }
+      .sign-grid-right-only { margin-top: 7px !important; font-size: 0.73rem !important; line-height: 1.22 !important; }
+      .sign-space { height: 30px !important; }
       .page-break { page-break-after: always; break-after: page; }
     }
   </style>
@@ -476,7 +520,8 @@
       <button type="button" class="nav-btn active" data-tab="tab-input" onclick="switchTab('tab-input', this)">✅ 1. Input Absen &amp; Agenda</button>
       <button type="button" class="nav-btn" data-tab="tab-agenda" onclick="switchTab('tab-agenda', this)">📘 2. Agenda Harian (Cetak)</button>
       <button type="button" class="nav-btn" data-tab="tab-rekap" onclick="switchTab('tab-rekap', this)">📊 3. Daftar Hadir 10 Pertemuan (Cetak)</button>
-      <button type="button" class="nav-btn" data-tab="tab-master" onclick="switchTab('tab-master', this)">⚙️ 4. Kelas, Jadwal &amp; Kop</button>
+      <button type="button" class="nav-btn" data-tab="tab-rekap-all" onclick="switchTab('tab-rekap-all', this)">📋 4. Rekap Absen 1–Terakhir (Cetak)</button>
+      <button type="button" class="nav-btn" data-tab="tab-master" onclick="switchTab('tab-master', this)">⚙️ 5. Kelas, Jadwal &amp; Kop</button>
     </nav>
   </div>
 
@@ -678,7 +723,54 @@
       <div id="rekap-print-container" class="theme-soft-blue"></div>
     </section>
 
-    <!-- TAB 4: DATA MASTER AUTO-SAVE -->
+    <!-- TAB 4: REKAP ABSEN PER KELAS PERTEMUAN 1 S.D. TERAKHIR -->
+    <section id="tab-rekap-all" class="tab-panel">
+      <div class="print-toolbar no-print">
+        <div class="toolbar-group">
+          <div class="form-group" style="min-width:135px;">
+            <label>Pilih Kelas</label>
+            <select id="rekap-all-kelas" onchange="renderRekapAllPreview()"></select>
+          </div>
+          <div class="form-group" style="min-width:215px;">
+            <label>Batas Akhir Pertemuan</label>
+            <select id="rekap-all-mode" onchange="renderRekapAllPreview()">
+              <option value="AUTO_INPUT" selected>Otomatis s.d. Pertemuan Terakhir Diinput</option>
+              <option value="AUTO_SCHEDULE">Otomatis s.d. Jadwal Terakhir Terisi</option>
+            </select>
+          </div>
+          <div class="form-group" style="min-width:140px;">
+            <label>Tampilkan Tanggal</label>
+            <select id="rekap-all-showdate" onchange="renderRekapAllPreview()">
+              <option value="YES" selected>Ya (Tgl/Bln)</option>
+              <option value="NO">Nomor Saja</option>
+            </select>
+          </div>
+          <div class="form-group" style="min-width:150px;">
+            <label>Ukuran Kertas</label>
+            <select id="paper-rekap-all" onchange="renderRekapAllPreview()">
+              <option value="legal landscape" selected>Legal Landscape (F4)</option>
+              <option value="A4 landscape">A4 Landscape</option>
+              <option value="legal portrait">Legal Portrait</option>
+              <option value="A4 portrait">A4 Portrait</option>
+            </select>
+          </div>
+          <div class="form-group" style="min-width:170px;">
+            <label>Warna Cetak Tabel</label>
+            <select id="theme-rekap-all" onchange="renderRekapAllPreview()">
+              <option value="theme-soft-blue">Biru Soft Polos</option>
+              <option value="theme-bw">Klasik Hitam-Putih</option>
+            </select>
+          </div>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-primary" onclick="printSection('tab-rekap-all', 'paper-rekap-all')">🖨️ Cetak Rekap 1–Terakhir</button>
+        </div>
+      </div>
+
+      <div id="rekap-all-print-container" class="theme-soft-blue"></div>
+    </section>
+
+    <!-- TAB 5: DATA MASTER AUTO-SAVE -->
     <section id="tab-master" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -1135,6 +1227,8 @@
         renderAgendaPreview();
       } else if (tabId === 'tab-rekap') {
         renderRekapPreview();
+      } else if (tabId === 'tab-rekap-all') {
+        renderRekapAllPreview();
       } else if (tabId === 'tab-master') {
         loadSyncConfigToForm();
         loadSettingsToForm();
@@ -1150,6 +1244,7 @@
         { id: 'inp-kelas', all: false },
         { id: 'filter-agenda-kelas', all: true },
         { id: 'rekap-kelas', all: false },
+        { id: 'rekap-all-kelas', all: false },
         { id: 'master-kelas-select', all: false },
         { id: 'sched-kelas-select', all: false }
       ];
@@ -1722,12 +1817,199 @@
       `;
     }
 
+    function getLastMeetingForClass(kelas, sem, mode) {
+      const classSessions = getSemesterSessions(sem).filter(s => s.kelas === kelas);
+      const maxInputPert = classSessions.reduce((m, s) => Math.max(m, Number(s.pertemuan) || 0), 0);
+
+      if (mode === 'AUTO_SCHEDULE') {
+        const semSched = getSemesterSchedules(sem)[kelas] || {};
+        let maxSchedPert = 0;
+        Object.keys(semSched).forEach(k => {
+          if (semSched[k]) maxSchedPert = Math.max(maxSchedPert, Number(k) || 0);
+        });
+        return Math.max(maxInputPert, maxSchedPert, 1);
+      }
+      return Math.max(maxInputPert, 1);
+    }
+
+    function renderRekapAllPreview() {
+      const kelasEl = document.getElementById('rekap-all-kelas');
+      if (!kelasEl) return;
+      const kelas = kelasEl.value;
+      const mode = document.getElementById('rekap-all-mode')?.value || 'AUTO_INPUT';
+      const showDate = (document.getElementById('rekap-all-showdate')?.value || 'YES') === 'YES';
+      const themeClass = document.getElementById('theme-rekap-all')?.value || 'theme-soft-blue';
+      const container = document.getElementById('rekap-all-print-container');
+      container.className = themeClass;
+
+      const s = appData.settings;
+      const sem = getActiveSemester();
+      const students = appData.classes[kelas] || [];
+      const classSessions = getSemesterSessions(sem).filter(ses => ses.kelas === kelas);
+      const lastPert = Math.min(MAX_MEETINGS, getLastMeetingForClass(kelas, sem, mode));
+
+      const sessionByPert = {};
+      classSessions.forEach(ses => {
+        const p = Number(ses.pertemuan);
+        if (p >= 1 && p <= lastPert) sessionByPert[p] = ses;
+      });
+
+      const recordedCount = Object.keys(sessionByPert).length;
+
+      let headerNumCols = '';
+      let headerDateCols = '';
+      for (let p = 1; p <= lastPert; p++) {
+        headerNumCols += `<th class="col-pert-all">${p}</th>`;
+        if (showDate) {
+          const dateIso = getMeetingDateForClass(kelas, p, sem);
+          const dateLabel = dateIso ? formatDateShortDM(dateIso) : '&nbsp;';
+          headerDateCols += `<th class="col-pert-all col-tgl-all">${dateLabel}</th>`;
+        }
+      }
+
+      const rowspanVal = showDate ? 3 : 2;
+      const pertColWidth = lastPert <= 15 ? '22px' : (lastPert <= 25 ? '17px' : (lastPert <= 35 ? '13px' : '11px'));
+      const namaColWidth = lastPert <= 15 ? '176px' : (lastPert <= 25 ? '146px' : '132px');
+      const nisColWidth = lastPert <= 25 ? '52px' : '45px';
+
+      let totalAllS = 0, totalAllI = 0, totalAllA = 0;
+      let countL = 0, countP = 0;
+      let bodyRows = '';
+
+      students.forEach((st, idx) => {
+        if (st.lp === 'L') countL++;
+        if (st.lp === 'P') countP++;
+
+        let rowS = 0, rowI = 0, rowA = 0;
+        let meetingCells = '';
+
+        for (let p = 1; p <= lastPert; p++) {
+          const ses = sessionByPert[p];
+          let cellVal = '';
+          if (ses && ses.absensi && ses.absensi[st.nis]) {
+            const code = ses.absensi[st.nis].status;
+            if (code === 'S') { cellVal = 'S'; rowS++; }
+            else if (code === 'I') { cellVal = 'I'; rowI++; }
+            else if (code === 'A') { cellVal = 'A'; rowA++; }
+          }
+          meetingCells += `<td class="col-pert-all">${cellVal}</td>`;
+        }
+
+        totalAllS += rowS;
+        totalAllI += rowI;
+        totalAllA += rowA;
+        const rowSigma = rowS + rowI + rowA;
+        const hadirNum = Math.max(0, recordedCount - rowSigma);
+        const pctHadir = recordedCount > 0 ? Math.round((hadirNum / recordedCount) * 100) + '%' : '-';
+
+        bodyRows += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td style="font-family:monospace; font-size:0.55rem; letter-spacing:-0.03em;">${st.nis}</td>
+            <td class="col-nama">${st.nama}</td>
+            <td>${st.lp}</td>
+            ${meetingCells}
+            <td>${rowS || ''}</td>
+            <td>${rowI || ''}</td>
+            <td>${rowA || ''}</td>
+            <td style="font-weight:700;">${rowSigma || ''}</td>
+            <td style="font-weight:600;">${pctHadir}</td>
+          </tr>
+        `;
+      });
+
+      const grandSigma = totalAllS + totalAllI + totalAllA;
+      const summaryColspan = 4 + lastPert;
+
+      container.innerHTML = `
+        <div class="paper-sheet">
+          <div class="absen-doc-title-row">
+            <div class="absen-doc-heading-center">
+              <h3>REKAPITULASI DAFTAR HADIR SISWA KELAS ${kelas} (PERTEMUAN 1 S.D. ${lastPert})</h3>
+              <h3>${s.sekolah.toUpperCase()}</h3>
+              <h3>T.P. ${s.tp}</h3>
+            </div>
+          </div>
+
+          <div class="absen-meta-row">
+            <div>Mata pelajaran : ${s.mapel} &bull; Pertemuan terlaksana : ${recordedCount}x</div>
+            <div>Semester : ${s.semester}</div>
+          </div>
+
+          <table class="print-rekap-all-table">
+            <colgroup>
+              <col style="width:20px;">
+              <col style="width:${nisColWidth};">
+              <col style="width:${namaColWidth};">
+              <col style="width:20px;">
+              ${Array.from({ length: lastPert }, () => `<col style="width:${pertColWidth};">`).join('')}
+              <col style="width:15px;">
+              <col style="width:15px;">
+              <col style="width:15px;">
+              <col style="width:17px;">
+              <col style="width:25px;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowspan="${rowspanVal}">No</th>
+                <th rowspan="${rowspanVal}">NIS</th>
+                <th rowspan="${rowspanVal}">NAMA</th>
+                <th rowspan="${rowspanVal}">L/P</th>
+                <th colspan="${lastPert}">Pertemuan ke-${showDate ? ' / Tanggal' : ''} (1 s.d. ${lastPert})</th>
+                <th rowspan="${rowspanVal}">S</th>
+                <th rowspan="${rowspanVal}">I</th>
+                <th rowspan="${rowspanVal}">A</th>
+                <th rowspan="${rowspanVal}">&Sigma;</th>
+                <th rowspan="${rowspanVal}">%H</th>
+              </tr>
+              <tr>${headerNumCols}</tr>
+              ${showDate ? `<tr>${headerDateCols}</tr>` : ''}
+            </thead>
+            <tbody>
+              ${bodyRows}
+              <tr class="summary-row">
+                <td colspan="${summaryColspan}" style="text-align:center;">Jumlah Ketidakhadiran (Pertemuan 1 s.d. ${lastPert})</td>
+                <td>${totalAllS || ''}</td>
+                <td>${totalAllI || ''}</td>
+                <td>${totalAllA || ''}</td>
+                <td>${grandSigma || ''}</td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="absen-footnote">
+            Keterangan: S = Sakit &bull; I = Izin &bull; A = Alpa &bull; &Sigma; = Total Tidak Hadir &bull; %H = Persentase Kehadiran (dari ${recordedCount} pertemuan terlaksana)
+          </div>
+
+          <div class="sign-grid-right-only">
+            <div class="gender-recap">
+              <table>
+                <tr><td>Laki-laki</td><td>=</td><td><strong>${countL} Siswa</strong></td></tr>
+                <tr><td>Perempuan</td><td>=</td><td><strong>${countP} Siswa</strong></td></tr>
+                <tr><td>Jumlah</td><td>=</td><td><strong>${students.length} Siswa</strong></td></tr>
+              </table>
+            </div>
+            <div class="sign-box">
+              <div>${s.titimangsa}</div>
+              <div>Guru Mata Pelajaran</div>
+              <div class="sign-space"></div>
+              <div class="sign-name">${s.guru}</div>
+              <div>NIP. ${s.nipGuru}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function printSection(sectionId, paperSelectId) {
       const sizeValue = document.getElementById(paperSelectId).value;
+      const isRekapAll = sectionId === 'tab-rekap-all';
+      const pageMargin = isRekapAll ? '14mm 7mm 5mm 7mm' : '8mm 8mm 8mm 22mm';
       document.getElementById('dynamic-page-style').innerHTML = `
         @page {
           size: ${sizeValue};
-          margin: 8mm 8mm 8mm 22mm;
+          margin: ${pageMargin};
         }
       `;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('print-target'));
@@ -1762,6 +2044,9 @@
       }
       if (document.getElementById('tab-rekap')?.classList.contains('active')) {
         renderRekapPreview();
+      }
+      if (document.getElementById('tab-rekap-all')?.classList.contains('active')) {
+        renderRekapAllPreview();
       }
       showToast(`Aktif: Semester ${newSem}`);
     }
@@ -2254,6 +2539,9 @@
       if (document.getElementById('tab-rekap')?.classList.contains('active')) {
         renderRekapPreview();
       }
+      if (document.getElementById('tab-rekap-all')?.classList.contains('active')) {
+        renderRekapAllPreview();
+      }
       if (document.getElementById('tab-master')?.classList.contains('active')) {
         loadSettingsToForm();
         loadSyncConfigToForm();
@@ -2371,7 +2659,7 @@
 
     async function syncNow(showMsg = true) {
       if (!hasCloudConfig()) {
-        if (showMsg) showToast('Isi URL, Key & Kode Ruang di Tab 4');
+        if (showMsg) showToast('Isi URL, Key & Kode Ruang di Tab 5');
         return;
       }
       if (_pushTimer) {
