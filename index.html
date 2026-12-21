@@ -364,6 +364,7 @@
       font-size: 0.66rem;
       line-height: 1.15;
       table-layout: fixed;
+      max-width: 100%;
     }
     table.print-rekap-all-table th,
     table.print-rekap-all-table td {
@@ -449,16 +450,25 @@
       .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       .tab-panel { display: none !important; }
       .tab-panel.print-target { display: block !important; }
-      .paper-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
+      .paper-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; overflow: visible !important; }
+      #tab-rekap-all.print-target,
+      #tab-rekap-all.print-target #rekap-all-print-container,
+      #tab-rekap-all.print-target .paper-sheet {
+        overflow: visible !important;
+        max-height: none !important;
+        height: auto !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
       .absen-doc-title-row { margin-bottom: 2px !important; }
       .absen-doc-heading-center h3 { font-size: 0.82rem !important; line-height: 1.12 !important; }
       .absen-meta-row { font-size: 0.71rem !important; margin-bottom: 2px !important; }
       table.print-absen-table { font-size: 0.72rem !important; line-height: 1.24 !important; }
       table.print-absen-table th, table.print-absen-table td { padding: 3px 2.5px !important; }
-      #tab-rekap-all.print-target .paper-sheet { padding: 0 3px 0 3px !important; }
-      table.print-rekap-all-table { font-size: 0.60rem !important; line-height: 1.16 !important; }
-      table.print-rekap-all-table th, table.print-rekap-all-table td { padding: 1.7px 0.5px !important; }
-      table.print-rekap-all-table tbody td { height: 13.4px !important; }
+      #tab-rekap-all.print-target .paper-sheet { padding: 0 2px 0 2px !important; }
+      table.print-rekap-all-table { font-size: 0.60rem !important; line-height: 1.15 !important; width: 100% !important; }
+      table.print-rekap-all-table th, table.print-rekap-all-table td { padding: 1.5px 0.4px !important; }
+      table.print-rekap-all-table tbody td { height: 13.1px !important; }
       table.print-rekap-all-table th.col-pert-all, table.print-rekap-all-table td.col-pert-all { font-size: 0.55rem !important; }
       table.print-rekap-all-table th.col-tgl-all { font-size: 0.40rem !important; }
       #tab-rekap-all.print-target .absen-footnote { font-size: 0.60rem !important; margin-top: 1px !important; }
@@ -486,7 +496,7 @@
         page-break-after: auto;
       }
 
-      .sign-grid-right-only { margin-top: 2px !important; font-size: 0.69rem !important; line-height: 1.14 !important; }
+      .sign-grid-right-only { margin-top: 2px !important; font-size: 0.69rem !important; line-height: 1.14 !important; page-break-after: avoid !important; break-after: avoid !important; }
       .sign-space { height: 20px !important; }
       .gender-recap { font-size: 0.69rem !important; line-height: 1.16 !important; }
       .page-break { page-break-after: always; break-after: page; }
