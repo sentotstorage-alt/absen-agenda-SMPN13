@@ -466,12 +466,12 @@
       table.print-absen-table { font-size: 0.72rem !important; line-height: 1.24 !important; }
       table.print-absen-table th, table.print-absen-table td { padding: 3px 2.5px !important; }
       #tab-rekap-all.print-target .paper-sheet { padding: 0 2px 0 2px !important; }
-      table.print-rekap-all-table { font-size: 0.60rem !important; line-height: 1.15 !important; width: 100% !important; }
-      table.print-rekap-all-table th, table.print-rekap-all-table td { padding: 1.5px 0.4px !important; }
-      table.print-rekap-all-table tbody td { height: 13.1px !important; }
+      table.print-rekap-all-table { font-size: 0.61rem !important; line-height: 1.18 !important; width: 100% !important; }
+      table.print-rekap-all-table th, table.print-rekap-all-table td { padding: 1.8px 0.4px !important; }
+      table.print-rekap-all-table tbody td { height: 14.3px !important; }
       table.print-rekap-all-table th.col-pert-all, table.print-rekap-all-table td.col-pert-all { font-size: 0.55rem !important; }
       table.print-rekap-all-table th.col-tgl-all { font-size: 0.40rem !important; }
-      #tab-rekap-all.print-target .absen-footnote { font-size: 0.60rem !important; margin-top: 1px !important; }
+      #tab-rekap-all.print-target .absen-footnote { font-size: 0.61rem !important; margin-top: 2px !important; }
 
       table.print-agenda-table tr,
       table.print-agenda-table td,
@@ -496,9 +496,9 @@
         page-break-after: auto;
       }
 
-      .sign-grid-right-only { margin-top: 2px !important; font-size: 0.69rem !important; line-height: 1.14 !important; page-break-after: avoid !important; break-after: avoid !important; }
-      .sign-space { height: 20px !important; }
-      .gender-recap { font-size: 0.69rem !important; line-height: 1.16 !important; }
+      .sign-grid-right-only { margin-top: 8px !important; font-size: 0.72rem !important; line-height: 1.20 !important; page-break-after: avoid !important; break-after: avoid !important; }
+      .sign-space { height: 28px !important; }
+      .gender-recap { font-size: 0.72rem !important; line-height: 1.22 !important; }
       .page-break { page-break-after: always; break-after: page; }
     }
   </style>
@@ -2017,7 +2017,7 @@
     function printSection(sectionId, paperSelectId) {
       const sizeValue = document.getElementById(paperSelectId).value;
       const isRekapAll = sectionId === 'tab-rekap-all';
-      const pageMargin = isRekapAll ? '7mm 5mm 3mm 5mm' : '8mm 8mm 8mm 22mm';
+      const pageMargin = isRekapAll ? '15mm 5mm 20mm 5mm' : '8mm 8mm 8mm 22mm';
       document.getElementById('dynamic-page-style').innerHTML = `
         @page {
           size: ${sizeValue};
